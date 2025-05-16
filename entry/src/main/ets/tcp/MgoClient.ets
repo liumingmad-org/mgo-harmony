@@ -1,0 +1,206 @@
+import worker from '@ohos.worker';
+import net from '@ohos.net.socket';
+import { BusinessError } from '@kit.BasicServicesKit';
+import util from '@ohos.util';
+import * as protocol from './ProtocolParser'
+import RingBuffer from './RingBuffer'
+import TCPResponse from './TCPResponse';
+import ServerPushHandler from './ServerPushHandler';
+
+export enum MgoClientState {
+  DISCONNECTED,
+  CONNECTING,
+  CONNECTED,
+  CLOSED,
+}
+
+export default class MgoClient {
+  private _host: string;
+  private _port: number;
+  private _socket: net.TCPSocket;
+
+  private _state: number = MgoClientState.DISCONNECTED;
+
+  private _reconnectTimerId: number = -1;
+  private _reconnectCount: number = 0;
+
+  private _lastSendTime: number = 0;
+  private _heartbeatTimerId: number = -1;
+
+  _parser: protocol.ProtocolParser = new protocol.ProtocolParser();
+  private _buffer = new RingBuffer();
+
+  private _serverPushHandler: ServerPushHandler = new ServerPushHandler();
+  getServerPushHandler(): ServerPushHandler {
+    return this._serverPushHandler;
+  }
+
+  _requestId: number = 0;
+  _callbacks = new Map<number, (json: string) => void>();
+
+  _onConnected?: ()=>void;
+  setOnConnectedListener(onConnected: () => void): void {
+    this._onConnected = onConnected;
+  }
+
+  isConnected(): boolean {
+    return this._state == MgoClientState.CONNECTED;
+  }
+
+  constructor(host: string, port: number) {
+    this._host = host;
+    this._port = port;
+
+    this._socket = net.constructTCPSocketInstance();
+    this._socket.on('message', (data) => {
+      console.info("mgotest on message " + data.remoteInfo.size + ": " + data.message.toString());
+      this._onData(new Uint8Array(data.message));
+    });
+
+    this._socket.on('connect', () => {
+      console.info('mgotest Connection connect');
+      this._onConnected?.();
+    });
+
+    this._socket.on('close', () => {
+      console.info('mgotest Connection closed');
+      clearInterval(this._heartbeatTimerId);
+      clearTimeout(this._reconnectTimerId);
+      this._state = MgoClientState.CLOSED;
+    });
+
+    this._socket.on('error', (err) => {
+      console.error('mgotest Connection error:', err);
+      clearInterval(this._heartbeatTimerId);
+      this._state = MgoClientState.DISCONNECTED;
+      this._scheduleReconnect();
+    });
+  }
+
+  async connect(): Promise<boolean> {
+    if (this._state != MgoClientState.DISCONNECTED) {
+      return true;
+    }
+
+    this._state = MgoClientState.CONNECTING;
+    await this._socket.connect({ address: { address: '', port: 10001 }, timeout: 5000 })
+      .then(() => {
+        this._state = MgoClientState.CONNECTED;
+        console.log(`mgotest 连接成功: ${this._host}:${this._port}`);
+        // this._socket.send({data: "hello"});
+
+      }).catch((err: BusinessError) => {
+        console.log('mgotest 连接失败 ' + err.code + ", " + err.name + ", " + err.message);
+        this._state = MgoClientState.DISCONNECTED;
+        this._scheduleReconnect();
+      });
+
+    this._heartbeatTimerId = setInterval(() => {
+      this.sendHeartbeat();
+    }, 5000);
+
+    return this.isConnected();
+  }
+
+  close(): void {
+    this._socket.close();
+  }
+
+  _scheduleReconnect(): void {
+    if (this._reconnectCount > 3) {
+      console.log('重连次数过多，停止重连');
+      return;
+    }
+
+    if (this._reconnectTimerId < 0) {
+      console.log('准备重连...');
+      this._reconnectTimerId = setTimeout(() => {
+        this.connect();
+        this._reconnectCount++;
+      }, 3000);
+    }
+  }
+
+  _onData(data: Uint8Array): void {
+    this._buffer.push(data);
+
+    while (this._buffer.size() >= protocol.HEADER_SIZE) {
+      let len = this._parser.existOneProtocol(this._buffer);
+      if (len <= 0) {
+        break;
+      }
+
+      let header = this._parser.parseHeader(this._buffer, len);
+      if (header != null) {
+        if (header.command == protocol.COMMAND_HEART) {
+          let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
+          let decoder = new util.TextDecoder(); // 默认就是 utf-8
+          let str = decoder.decodeToString(uint8);
+          console.log(`server: ${str}`);
+
+        } else if (header.command == protocol.COMMAND_AUTH) {
+
+        } else if (header.command == protocol.COMMAND_QUERY) {
+
+        } else if (header.command == protocol.COMMAND_BUSSNESS) {
+          let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
+          let jsonStr = new util.TextDecoder().decodeToString(uint8);
+          console.log(`${header.serialNumber} ${jsonStr}`);
+          let requestId = header.serialNumber;
+          if (this._callbacks.has(requestId)) {
+            this._callbacks.get(requestId)?.(jsonStr);
+            this._callbacks.delete(requestId);
+          }
+
+        } else if (header.command == protocol.COMMAND_SERVER_PUSH) {
+          let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
+          let jsonStr = new util.TextDecoder().decodeToString(uint8);
+          console.log(`server push: ${header.serialNumber} ${jsonStr}`);
+          this._serverPushHandler.run(jsonStr);
+        }
+
+        // 删除处理过的数据
+        this._buffer.pop(protocol.HEADER_SIZE + header.dataLength);
+      }
+    }
+    this._parser.clearInvalidData(this._buffer);
+  }
+
+
+  sendHeartbeat(): void {
+    // 如果最近30秒内，发消息了，就发心跳包
+    if (Date.now() - this._lastSendTime < 20000) {
+      return;
+    }
+    this.writeToServer(protocol.COMMAND_HEART, 'ping');
+  }
+
+  send(json: string, onResponse: (json:string) => void): void {
+    this.writeToServer(protocol.COMMAND_BUSSNESS, json, onResponse);
+  }
+
+  writeToServer(command: number, json: string,  onResponse?: (json:string) => void): void {
+    this._lastSendTime = Date.now();
+
+    this._requestId++;
+    this._callbacks[this._requestId] = onResponse;
+
+    console.log(`${this._requestId},  ${json}`);
+
+    const buffer = new ArrayBuffer(protocol.HEADER_SIZE + json.length);
+    const view = new DataView(buffer);
+    view.setUint8(0, 'M'.charCodeAt(0));
+    view.setUint8(0, 'O'.charCodeAt(0));
+    view.setUint8(0, 'G'.charCodeAt(0));
+    view.setUint8(0, 'O'.charCodeAt(0));
+    view.setUint8(0, 0x01);
+    view.setUint8(0, 0x01);
+    view.setInt8(0, command);
+    view.setUint16(7, this._requestId, false);
+    view.setUint32(9, json.length, false);
+    for (let i=0; i<json.length; i++) {
+      view.setUint8(protocol.HEADER_SIZE+i, json.charCodeAt(i));
+    }
+    this._socket.send({data: buffer});
+  }
+}
