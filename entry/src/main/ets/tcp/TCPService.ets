@@ -46,8 +46,10 @@ export default class TCPService {
     this.signIn({
       token: Global.myInfo.token,
       tcpToken: Global.myInfo.tcpToken
+
     }).then((response) => {
       return Global.saveTCPToken(response.token);
+
     }).then((success)=> {
       console.info("mgotest get token and tcptoken success");
     });

@@ -1,8 +1,8 @@
 import http from '@ohos.net.http';
-import { LoginRequest } from './HttpRequest';
-import { HttpResponse, LoginResponse } from './HttpResponse';
+import { LoginRequest, RegisterRequest } from './HttpRequest';
+import { HttpResponse, LoginResponse, RegisterResponse } from './HttpResponse';
 import { JSON } from '@kit.ArkTS';
-import Global from '../common/Global';
+import Global, { MyInfo } from '../common/Global';
 
 export default class HttpService {
   private static _instance: HttpService;
@@ -16,31 +16,30 @@ export default class HttpService {
     return HttpService._instance;
   }
 
-  /*
-    @POST("/register")
-  Future<ApiResponse<RegisterResponse>> register(@Body() RegisterRequest request);
-
-  @POST("/login")
-  Future<ApiResponse<LoginResponse>> login(@Body() LoginRequest request);
-
-  @GET("/api/users/logout")
-  Future<ApiResponse> logout();
-
-  @GET("/api/users/me")
-  Future<ApiResponse<MyInfo>> myinfo();
-
-  @GET("/api/users/usernames")
-  Future<ApiResponse> test();
-  *
-  let url = 'https://api.example.com/submit';
-let params = JSON.stringify({ key: 'value' });
-httpRequest(url, http.RequestMethod.POST, params).then((data) => {
-  console.log('POST 请求结果:', data);
-});
-   */
-
   private getUrl(): string {
     return 'http://' + Global.getHost() + ':8080';
+  }
+
+  async logout(): Promise<HttpResponse<RegisterResponse>> {
+    let url = this.getUrl() + '/api/users/logout';
+    let resp = await this.httpRequest(url, http.RequestMethod.GET);
+    let response = JSON.parse(resp) as HttpResponse<RegisterResponse>;
+    return response;
+  }
+
+  async myInfo(): Promise<HttpResponse<MyInfo>> {
+    let url = this.getUrl() + '/api/users/me';
+    let resp = await this.httpRequest(url, http.RequestMethod.GET);
+    let response = JSON.parse(resp) as HttpResponse<MyInfo>;
+    return response;
+  }
+
+  async register(request: RegisterRequest): Promise<HttpResponse<RegisterResponse>> {
+    let json = JSON.stringify(request);
+    let url = this.getUrl() + '/register';
+    let resp = await this.httpRequest(url, http.RequestMethod.POST, json);
+    let response = JSON.parse(resp) as HttpResponse<RegisterResponse>;
+    return response;
   }
 
   async login(request: LoginRequest): Promise<HttpResponse<LoginResponse>> {
@@ -52,6 +51,7 @@ httpRequest(url, http.RequestMethod.POST, params).then((data) => {
 	}
 
   httpRequest(url: string, method: http.RequestMethod, params?: string): Promise<string> {
+    // options.headers["Authorization"] = "Bearer $token";
     const httpRequest = http.createHttp();
     return httpRequest.request(
       url,
@@ -59,7 +59,8 @@ httpRequest(url, http.RequestMethod.POST, params).then((data) => {
         method: method,
         readTimeout: 10000, // 读取超时时间，可选
         header: {
-          'Content-Type': 'application/json' // 数据提交方式
+          'Content-Type': 'application/json', // 数据提交方式
+          'Authorization': 'Bearer ' + Global.myInfo.token
         },
         connectTimeout: 10000, // 连接超时时间
         extraData: params

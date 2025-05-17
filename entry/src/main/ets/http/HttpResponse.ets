@@ -7,3 +7,9 @@ export class HttpResponse<T> {
 export class LoginResponse {
   token: string = '';
 }
+
+export class RegisterResponse {
+  _password?: string;
+  _email?: string;
+  _username?: string;
+}

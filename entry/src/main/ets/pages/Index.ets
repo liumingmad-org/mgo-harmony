@@ -4,6 +4,7 @@ import Global from '../common/Global';
 import HttpService from '../http/HttpService';
 import MgoClient from '../tcp/MgoClient';
 import TCPService from '../tcp/TCPService';
+import promptAction from '@ohos.promptAction';
 
 
 @Entry
@@ -37,6 +38,68 @@ struct Index {
   //   }
   // }
 
+  login() {
+    HttpService.getInstance().login({
+      username: 'gouzi',
+      password: '123456'
+
+    }).then((resp) => {
+      if (resp.code != 200) {
+        return false;
+      }
+      let token = resp.data!.token;
+      Global.saveToken(token).then((success) => {
+        this.myInfo();
+        // this.logout();
+        // TCPService.getInstance().doSignIn();
+      });
+      return true;
+    });
+  }
+
+  register() {
+    HttpService.getInstance().register(
+      {
+        username: 'gouzi',
+        password: '123456',
+        email: 'mingxxd@gmail.com'
+      }
+    ).then((response)=> {
+      promptAction.showToast({
+        message: response.code + ', ' + response.message,
+        alignment: Alignment.Bottom,
+      });
+    });
+  }
+
+  logout() {
+    HttpService.getInstance().logout()
+      .then((response) => {
+        promptAction.showToast({
+          message: response.code + ', ' + response.message,
+          alignment: Alignment.Bottom,
+        });
+
+        if (response.code == 200) {
+          Global.cleanMyInfo();
+        }
+      });
+  }
+
+  myInfo() {
+    HttpService.getInstance().myInfo()
+      .then((response) => {
+        promptAction.showToast({
+          message: response.code + ', ' + response.message,
+          alignment: Alignment.Bottom,
+        });
+
+        if (response.code == 200) {
+          Global.saveMyInfo(response.data!);
+        }
+      });
+  }
+
   build() {
     Row() {
       Column() {
@@ -45,22 +108,7 @@ struct Index {
           .fontWeight(FontWeight.Bold)
           .onClick(() => {
             console.info(this.message);
-            // this.tcpService.doSignIn();
-            HttpService.getInstance().login({
-              username: 'ming',
-              password: '123456'
-
-            }).then((resp) => {
-              console.info('mgotest login code:' + resp.code + ', ' + resp.data?.token);
-              if (resp.code != 200) {
-                return false;
-              }
-              let token = resp.data!.token;
-              Global.saveToken(token).then((success)=>{
-                TCPService.getInstance().doSignIn();
-              });
-              return true;
-            });
+            this.login();
           })
       }
       .width('100%')

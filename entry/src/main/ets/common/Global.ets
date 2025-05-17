@@ -1,6 +1,6 @@
 import dataPreferences from '@ohos.data.preferences';
 
-class MyInfo {
+export class MyInfo {
   id: number = -1;
   username: string = '';
   email: string = '';
@@ -44,6 +44,11 @@ export default class Global {
     await Global.pref.put("id", info.id);
     await Global.pref.put("username", info.username);
     await Global.pref.put("email", info.email);
+    return true;
+  }
+
+  static async cleanMyInfo(): Promise<boolean> {
+    await Global.pref.clear();
     return true;
   }
 
