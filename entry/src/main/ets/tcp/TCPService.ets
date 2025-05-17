@@ -2,8 +2,18 @@ import Global from '../common/Global'
 import Completer from './Completer';
 import MgoClient from './MgoClient';
 import ServerPushHandler from './ServerPushHandler';
-import TCPRequest, { SignInRequest } from './TCPRequest';
-import TCPResponse, { SignInResponse } from './TCPResponse';
+import TCPRequest, {
+  ChatMessageRequest,
+  EnterRoomRequest,
+  ExitRoomRequest,
+  GameMatchRequest,
+  GaveUpRequest,
+  GetChatMessagesRequest,
+  GetRoomInfoResquest,
+  MoveRequest,
+  SignInRequest
+} from './TCPRequest';
+import TCPResponse, { ChatMessage, GameMatchResponse, Room, SignInResponse } from './TCPResponse';
 
 export default class TCPService {
   private static _instance: TCPService;
@@ -50,7 +60,7 @@ export default class TCPService {
     }).then((response) => {
       return Global.saveTCPToken(response.token);
 
-    }).then((success)=> {
+    }).then((success) => {
       console.info("mgotest get token and tcptoken success");
     });
   }
@@ -68,6 +78,270 @@ export default class TCPService {
     this._client.send(json, (json) => {
       try {
         let resp: TCPResponse<SignInResponse> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  // enter room
+  async enterRoom(request: EnterRoomRequest): Promise<Room> {
+    let completer = new Completer<Room>();
+
+    let req: TCPRequest<EnterRoomRequest> = {
+      action: 'enter_room',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<Room> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  async exitRoom(request: ExitRoomRequest): Promise<string> {
+    let completer = new Completer<string>();
+
+    let req: TCPRequest<ExitRoomRequest> = {
+      action: 'exit_room',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<string> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  async getRoomList(request: string): Promise<Room[]> {
+    let completer = new Completer<Room[]>();
+
+    let req: TCPRequest<string> = {
+      action: 'get_room_list',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<Room[]> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  async getRoomInfo(request: GetRoomInfoResquest): Promise<Room> {
+    let completer = new Completer<Room>();
+
+    let req: TCPRequest<GetRoomInfoResquest> = {
+      action: 'get_room_info',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<Room> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  async sendGameMatch(request: GameMatchRequest): Promise<GameMatchResponse> {
+    let completer = new Completer<GameMatchResponse>();
+
+    let req: TCPRequest<GameMatchRequest> = {
+      action: 'match_player',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<GameMatchResponse> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  async postMove(request: MoveRequest): Promise<string> {
+    let completer = new Completer<string>();
+
+    let req: TCPRequest<MoveRequest> = {
+      action: 'move',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<string> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  // 认输
+  async postGaveUp(request: GaveUpRequest): Promise<string> {
+    let completer = new Completer<string>();
+
+    let req: TCPRequest<GaveUpRequest> = {
+      action: 'gave_up',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<string> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  async sendMessage(request: ChatMessageRequest): Promise<string> {
+    let completer = new Completer<string>();
+
+    let req: TCPRequest<ChatMessageRequest> = {
+      action: 'chat',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<string> = JSON.parse(json);
+        if (resp.code == 200) {
+          completer.resolve(resp.data!);
+        } else {
+          completer.reject(resp.message);
+        }
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.error("JSON格式错误:", error.message);
+        } else {
+          console.error("未知错误:", error);
+        }
+        completer.reject(error.message);
+      }
+    });
+    return await completer.promise;
+  }
+
+  // 获取聊天列表
+  async getChatList(request: GetChatMessagesRequest): Promise<ChatMessage[]> {
+    let completer = new Completer<ChatMessage[]>();
+
+    let req: TCPRequest<GetChatMessagesRequest> = {
+      action: 'get_chat_list',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
+    this._client.send(json, (json) => {
+      try {
+        let resp: TCPResponse<ChatMessage[]> = JSON.parse(json);
         if (resp.code == 200) {
           completer.resolve(resp.data!);
         } else {
