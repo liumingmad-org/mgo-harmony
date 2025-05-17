@@ -78,12 +78,14 @@ export default class MgoClient {
   }
 
   async connect(): Promise<boolean> {
+    console.info("mgotest connect()=>" + this._host + ":" + this._port + ", " + this._state);
+
     if (this._state != MgoClientState.DISCONNECTED) {
       return true;
     }
 
     this._state = MgoClientState.CONNECTING;
-    await this._socket.connect({ address: { address: '', port: 10001 }, timeout: 5000 })
+    await this._socket.connect({ address: { address: this._host, port: this._port }, timeout: 5000 })
       .then(() => {
         this._state = MgoClientState.CONNECTED;
         console.log(`mgotest 连接成功: ${this._host}:${this._port}`);
@@ -185,17 +187,17 @@ export default class MgoClient {
     this._requestId++;
     this._callbacks[this._requestId] = onResponse;
 
-    console.log(`${this._requestId},  ${json}`);
+    console.log(`writeToServer() ${this._requestId},  ${json}`);
 
     const buffer = new ArrayBuffer(protocol.HEADER_SIZE + json.length);
     const view = new DataView(buffer);
     view.setUint8(0, 'M'.charCodeAt(0));
-    view.setUint8(0, 'O'.charCodeAt(0));
-    view.setUint8(0, 'G'.charCodeAt(0));
-    view.setUint8(0, 'O'.charCodeAt(0));
-    view.setUint8(0, 0x01);
-    view.setUint8(0, 0x01);
-    view.setInt8(0, command);
+    view.setUint8(1, 'O'.charCodeAt(0));
+    view.setUint8(2, 'G'.charCodeAt(0));
+    view.setUint8(3, 'O'.charCodeAt(0));
+    view.setUint8(4, 0x01);
+    view.setUint8(5, 0x01);
+    view.setInt8(6, command);
     view.setUint16(7, this._requestId, false);
     view.setUint32(9, json.length, false);
     for (let i=0; i<json.length; i++) {

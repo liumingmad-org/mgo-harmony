@@ -1,5 +1,7 @@
 // Index.ets
 import { worker, MessageEvents, ErrorEvent } from '@kit.ArkTS';
+import Global from '../common/Global';
+import HttpService from '../http/HttpService';
 import MgoClient from '../tcp/MgoClient';
 import TCPService from '../tcp/TCPService';
 
@@ -44,6 +46,23 @@ struct Index {
           .onClick(() => {
             console.info(this.message);
             // this.tcpService.doSignIn();
+            HttpService.getInstance().login({
+              username: 'ming',
+              password: '123456'
+
+            }).then((resp) => {
+              console.info('login code:' + resp.code + ', ' + resp.data?.token);
+              if (resp.code != 200) {
+                return false;
+              }
+              Global.saveToken(resp.data!.token);
+              return true;
+
+            }).then((success) => {
+              if (success) {
+                TCPService.getInstance().doSignIn();
+              }
+            });
           })
       }
       .width('100%')

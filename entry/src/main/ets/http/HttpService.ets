@@ -1,11 +1,19 @@
 import http from '@ohos.net.http';
 import { LoginRequest } from './HttpRequest';
-import { LoginResponse } from './HttpResponse';
+import { HttpResponse, LoginResponse } from './HttpResponse';
 import { JSON } from '@kit.ArkTS';
+import Global from '../common/Global';
 
 export default class HttpService {
-  private static instance: HttpService;
+  private static _instance: HttpService;
   private constructor() {
+  }
+
+  public static getInstance(): HttpService {
+    if (!HttpService._instance) {
+      HttpService._instance = new HttpService();
+    }
+    return HttpService._instance;
   }
 
   /*
@@ -31,10 +39,15 @@ httpRequest(url, http.RequestMethod.POST, params).then((data) => {
 });
    */
 
-  async login(request: LoginRequest): Promise<LoginResponse> {
+  private getUrl(): string {
+    return 'http://' + Global.getHost() + ':8080';
+  }
+
+  async login(request: LoginRequest): Promise<HttpResponse<LoginResponse>> {
     let json = JSON.stringify(request);
-    let resp = await this.httpRequest('http://', http.RequestMethod.POST, json);
-    let response = JSON.parse(resp) as LoginResponse;
+    let url = this.getUrl() + '/login';
+    let resp = await this.httpRequest(url, http.RequestMethod.POST, json);
+    let response = JSON.parse(resp) as HttpResponse<LoginResponse>;
     return response;
 	}
 
@@ -54,7 +67,7 @@ httpRequest(url, http.RequestMethod.POST, params).then((data) => {
     ).then((response: http.HttpResponse) => {
       console.log('请求状态码:', response.responseCode);
       if (response.responseCode === 200) {
-        console.log('请求成功');
+        console.log('请求成功 ' + response.result);
         return response.result as string;
       } else {
         console.error('请求失败，状态码:', response.responseCode);

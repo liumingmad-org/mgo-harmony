@@ -29,6 +29,18 @@ export default class Global {
     return true;
   }
 
+  static async saveToken(tcpToken: string): Promise<boolean> {
+    await Global.pref.put("token", tcpToken);
+    return true;
+  }
+
+  static async saveMyInfo(info: MyInfo): Promise<boolean> {
+    await Global.pref.put("id", info.id);
+    await Global.pref.put("username", info.username);
+    await Global.pref.put("email", info.email);
+    return true;
+  }
+
   static isLogin(): boolean {
     return Global.myInfo.token.length > 0;
   }

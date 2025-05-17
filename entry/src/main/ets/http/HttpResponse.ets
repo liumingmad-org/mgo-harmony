@@ -1,3 +1,9 @@
+export class HttpResponse<T> {
+  code?: number;
+  message?: string;
+  data?: T;
+}
+
 export class LoginResponse {
-  _token: string = '';
+  token: string = '';
 }
