@@ -72,9 +72,9 @@ export default class RingBuffer {
   }
 
   peekBulk(base: number = 0, len: number): Uint8Array {
-    let res = new Uint8Array();
-    for (let i=base; i<base+len; i++) {
-      res[i] = this.peek(i);
+    let res = new Uint8Array(len);
+    for (let i=0; i<len; i++) {
+      res[i] = this.peek(base+i);
     }
     return res;
   }

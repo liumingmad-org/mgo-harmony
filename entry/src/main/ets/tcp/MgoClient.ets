@@ -138,7 +138,7 @@ export default class MgoClient {
           let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
           let decoder = new util.TextDecoder(); // 默认就是 utf-8
           let str = decoder.decodeToString(uint8);
-          console.log(`server: ${str}`);
+          console.log(`mgotest server: ${str}`);
 
         } else if (header.command == protocol.COMMAND_AUTH) {
 
