@@ -39,7 +39,7 @@ export default class TCPService {
   }
 
   public doSignIn(): void {
-    if (!Global.isLogin() && !Global.isTCPLogin()) {
+    if (!Global.isLogin()) {
       return;
     }
 
@@ -47,15 +47,22 @@ export default class TCPService {
       token: Global.myInfo.token,
       tcpToken: Global.myInfo.tcpToken
     }).then((response) => {
-      console.log(response.token);
-      Global.saveTCPToken(response.token);
+      return Global.saveTCPToken(response.token);
+    }).then((success)=> {
+      console.info("mgotest get token and tcptoken success");
     });
   }
 
   // 登录, 使用http服务的token，交换tcp服务的token
   async signIn(request: SignInRequest): Promise<SignInResponse> {
     let completer = new Completer<SignInResponse>();
-    let json = JSON.stringify(request);
+
+    let req: TCPRequest<SignInRequest> = {
+      action: 'sign_in',
+      data: request
+    };
+    let json = JSON.stringify(req);
+
     this._client.send(json, (json) => {
       try {
         let resp: TCPResponse<SignInResponse> = JSON.parse(json);

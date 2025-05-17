@@ -16,21 +16,27 @@ export default class Global {
   static async init(context: Context): Promise<boolean> {
     Global.context = context;
     Global.pref = await dataPreferences.getPreferences(Global.context, "user_settings");
+    Global.loadMyInfo();
+    return true;
+  }
+
+  static async loadMyInfo(): Promise<void> {
     Global.myInfo.id = await Global.pref.get("id", "") as number;
     Global.myInfo.username = await Global.pref.get("username", "") as string;
     Global.myInfo.email = await Global.pref.get("email", "") as string;
     Global.myInfo.token = await Global.pref.get("token", "") as string;
     Global.myInfo.tcpToken = await Global.pref.get("tcpToken", "") as string;
-    return true;
   }
 
   static async saveTCPToken(tcpToken: string): Promise<boolean> {
     await Global.pref.put("tcpToken", tcpToken);
+    Global.myInfo.tcpToken = tcpToken;
     return true;
   }
 
-  static async saveToken(tcpToken: string): Promise<boolean> {
-    await Global.pref.put("token", tcpToken);
+  static async saveToken(token: string): Promise<boolean> {
+    await Global.pref.put("token", token);
+    Global.myInfo.token = token;
     return true;
   }
 

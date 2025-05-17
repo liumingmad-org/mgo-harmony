@@ -53,7 +53,7 @@ export default class MgoClient {
 
     this._socket = net.constructTCPSocketInstance();
     this._socket.on('message', (data) => {
-      console.info("mgotest on message " + data.remoteInfo.size + ": " + data.message.toString());
+      console.info("mgotest on message " + data.remoteInfo.size);
       this._onData(new Uint8Array(data.message));
     });
 
@@ -89,7 +89,6 @@ export default class MgoClient {
       .then(() => {
         this._state = MgoClientState.CONNECTED;
         console.log(`mgotest 连接成功: ${this._host}:${this._port}`);
-        // this._socket.send({data: "hello"});
 
       }).catch((err: BusinessError) => {
         console.log('mgotest 连接失败 ' + err.code + ", " + err.name + ", " + err.message);
@@ -134,11 +133,16 @@ export default class MgoClient {
 
       let header = this._parser.parseHeader(this._buffer, len);
       if (header != null) {
+        let requestId = header.serialNumber;
+
         if (header.command == protocol.COMMAND_HEART) {
           let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
           let decoder = new util.TextDecoder(); // 默认就是 utf-8
           let str = decoder.decodeToString(uint8);
           console.log(`mgotest server: ${str}`);
+          if (this._callbacks.has(requestId)) {
+            this._callbacks.delete(requestId);
+          }
 
         } else if (header.command == protocol.COMMAND_AUTH) {
 
@@ -147,8 +151,7 @@ export default class MgoClient {
         } else if (header.command == protocol.COMMAND_BUSSNESS) {
           let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
           let jsonStr = new util.TextDecoder().decodeToString(uint8);
-          console.log(`${header.serialNumber} ${jsonStr}`);
-          let requestId = header.serialNumber;
+          console.log(`mgotest ${requestId} ${jsonStr}`);
           if (this._callbacks.has(requestId)) {
             this._callbacks.get(requestId)?.(jsonStr);
             this._callbacks.delete(requestId);
@@ -157,7 +160,7 @@ export default class MgoClient {
         } else if (header.command == protocol.COMMAND_SERVER_PUSH) {
           let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
           let jsonStr = new util.TextDecoder().decodeToString(uint8);
-          console.log(`server push: ${header.serialNumber} ${jsonStr}`);
+          console.log(`mgotest server push: ${header.serialNumber} ${jsonStr}`);
           this._serverPushHandler.run(jsonStr);
         }
 
@@ -185,7 +188,9 @@ export default class MgoClient {
     this._lastSendTime = Date.now();
 
     this._requestId++;
-    this._callbacks[this._requestId] = onResponse;
+    if (onResponse) {
+      this._callbacks.set(this._requestId, onResponse);
+    }
 
     console.log(`writeToServer() ${this._requestId},  ${json}`);
 

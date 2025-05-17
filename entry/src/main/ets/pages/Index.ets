@@ -51,17 +51,15 @@ struct Index {
               password: '123456'
 
             }).then((resp) => {
-              console.info('login code:' + resp.code + ', ' + resp.data?.token);
+              console.info('mgotest login code:' + resp.code + ', ' + resp.data?.token);
               if (resp.code != 200) {
                 return false;
               }
-              Global.saveToken(resp.data!.token);
-              return true;
-
-            }).then((success) => {
-              if (success) {
+              let token = resp.data!.token;
+              Global.saveToken(token).then((success)=>{
                 TCPService.getInstance().doSignIn();
-              }
+              });
+              return true;
             });
           })
       }
