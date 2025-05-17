@@ -1,0 +1,12 @@
+{
+  "routerMap": [
+    {
+      "name": "SplashScreen",
+      "pageSourceFile": "src/main/ets/pages/SplashScreen.ets",
+      "buildFunction": "SplashScreenBuilder",
+      "data": {
+        "description" : "this is PageOne"
+      }
+    }
+  ]
+}

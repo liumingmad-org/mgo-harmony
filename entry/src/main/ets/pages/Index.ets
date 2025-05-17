@@ -10,6 +10,7 @@ import promptAction from '@ohos.promptAction';
 @Entry
 @Component
 struct Index {
+  pageStack: NavPathStack = new NavPathStack();
   @State message: string = 'Hello World';
   @State tcpService: TCPService = TCPService.getInstance();
 
@@ -101,18 +102,23 @@ struct Index {
   }
 
   build() {
-    Row() {
-      Column() {
-        Text(this.message)
-          .fontSize(50)
-          .fontWeight(FontWeight.Bold)
-          .onClick(() => {
-            console.info(this.message);
-            this.login();
-          })
+    Navigation(this.pageStack) {
+      Row() {
+        Column() {
+          Text(this.message)
+            .fontSize(50)
+            .fontWeight(FontWeight.Bold)
+            .onClick(() => {
+              promptAction.showToast({
+                message: this.message,
+                alignment: Alignment.Bottom,
+              });
+              this.pageStack.pushPathByName("SplashScreen", null, false);
+            })
+        }
+        .width('100%')
+        .height('100%')
       }
-      .width('100%')
-      .height('100%')
     }
   }
 }
