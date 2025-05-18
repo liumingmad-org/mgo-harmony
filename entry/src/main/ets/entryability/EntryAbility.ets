@@ -12,12 +12,12 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
 
     Global.init(this.context.getApplicationContext());
-    TCPService.getInstance().init();
+    // TCPService.getInstance().init();
   }
 
   onDestroy(): void {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
-    TCPService.getInstance().uninit();
+    // TCPService.getInstance().uninit();
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {

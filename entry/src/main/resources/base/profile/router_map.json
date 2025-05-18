@@ -1,11 +1,11 @@
 {
   "routerMap": [
     {
-      "name": "SplashScreen",
-      "pageSourceFile": "src/main/ets/pages/SplashScreen.ets",
-      "buildFunction": "SplashScreenBuilder",
+      "name": "SignIn",
+      "pageSourceFile": "src/main/ets/pages/SignIn.ets",
+      "buildFunction": "SignInBuilder",
       "data": {
-        "description" : "this is PageOne"
+        "description" : "this is Main"
       }
     }
   ]

@@ -1,124 +1,96 @@
-// Index.ets
-import { worker, MessageEvents, ErrorEvent } from '@kit.ArkTS';
-import Global from '../common/Global';
-import HttpService from '../http/HttpService';
-import MgoClient from '../tcp/MgoClient';
-import TCPService from '../tcp/TCPService';
-import promptAction from '@ohos.promptAction';
+import Main from './Main';
+import SignIn, { SignInBuilder } from './SignIn';
+import SplashScreen from './SplashScreen';
 
+export class IndexController {
+  switchPage: (value: FirstPage) => void = () => {
+  };
+}
+
+export enum FirstPage {
+  SPLASH,
+  MAIN,
+  SIGNIN
+}
 
 @Entry
 @Component
 struct Index {
-  pageStack: NavPathStack = new NavPathStack();
-  @State message: string = 'Hello World';
-  @State tcpService: TCPService = TCPService.getInstance();
+  @State pageStack: NavPathStack = new NavPathStack();
+  @State page: FirstPage = FirstPage.SPLASH;
+  private controller: IndexController = new IndexController();
 
-  // test() {
-  //   // 宿主线程中创建Worker对象
-  //   const workerInstance = new worker.ThreadWorker("entry/ets/workers/Worker.ets");
-  //   // 宿主线程向worker线程传递信息
-  //   const buffer = new ArrayBuffer(8);
-  //   workerInstance.postMessage(buffer, [buffer]);
-  //   // 宿主线程接收worker线程信息
-  //   workerInstance.onmessage = (e: MessageEvents): void => {
-  //     // data：worker线程发送的信息
-  //     let data: number = e.data;
-  //     console.info("main thread data is  " + data);
-  //     // 销毁Worker对象
-  //     workerInstance.terminate();
-  //   }
-  //   // 在调用terminate后，执行onexit
-  //   workerInstance.onexit = (code) => {
-  //     console.info("main thread terminate");
-  //   }
-  //
-  //
-  //   workerInstance.onerror = (err: ErrorEvent) => {
-  //     console.error("main error message " + err.message);
-  //   }
-  // }
+  //=======================
+  // 自定义组件生命周期
+  //=======================
+  aboutToAppear() {
+    console.log('[Index] aboutToAppear - 组件即将创建');
+    this.controller.switchPage = (page) => {
+      this.page = page;
+    }
+  }
 
-  login() {
-    HttpService.getInstance().login({
-      username: 'gouzi',
-      password: '123456'
+  aboutToDisappear() {
+    console.log('[Index] aboutToDisappear - 组件即将销毁');
+  }
 
-    }).then((resp) => {
-      if (resp.code != 200) {
-        return false;
+  //=======================
+  // 页面级生命周期（@Entry特有）
+  //=======================
+  onPageShow() {
+    console.log('[Index] onPageShow - 页面已显示');
+  }
+
+  onPageHide() {
+    console.log('[Index] onPageHide - 页面已隐藏');
+  }
+
+  onBackPress() {
+    console.log('[Index] onBackPress - 返回键被点击');
+    return false; // 返回true可拦截返回操作
+  }
+
+  //=======================
+  // NavDestination生命周期（需包裹NavDestination）
+  //=======================
+  @Builder
+  NavDestinationPage() {
+    NavDestination() {
+      if (this.page == FirstPage.SPLASH) {
+        SplashScreen({ pageStack: this.pageStack, controller: this.controller });
+
+      } else if (this.page == FirstPage.MAIN) {
+        Main({ pageStack: this.pageStack });
+
+      } else if (this.page == FirstPage.SIGNIN) {
+        SignIn({ pageStack: this.pageStack });
       }
-      let token = resp.data!.token;
-      Global.saveToken(token).then((success) => {
-        this.myInfo();
-        // this.logout();
-        // TCPService.getInstance().doSignIn();
-      });
-      return true;
-    });
-  }
-
-  register() {
-    HttpService.getInstance().register(
-      {
-        username: 'gouzi',
-        password: '123456',
-        email: 'mingxxd@gmail.com'
-      }
-    ).then((response)=> {
-      promptAction.showToast({
-        message: response.code + ', ' + response.message,
-        alignment: Alignment.Bottom,
-      });
-    });
-  }
-
-  logout() {
-    HttpService.getInstance().logout()
-      .then((response) => {
-        promptAction.showToast({
-          message: response.code + ', ' + response.message,
-          alignment: Alignment.Bottom,
-        });
-
-        if (response.code == 200) {
-          Global.cleanMyInfo();
-        }
-      });
-  }
-
-  myInfo() {
-    HttpService.getInstance().myInfo()
-      .then((response) => {
-        promptAction.showToast({
-          message: response.code + ', ' + response.message,
-          alignment: Alignment.Bottom,
-        });
-
-        if (response.code == 200) {
-          Global.saveMyInfo(response.data!);
-        }
-      });
+    }
+    .hideTitleBar(true)
+    .onWillAppear(() => {
+      console.log('[NavDestination] onWillAppear - 即将进入视图');
+    })
+    .onShown(() => {
+      console.log('[NavDestination] onShown - 已完全显示');
+    })
+    .onHidden(() => {
+      console.log('[NavDestination] onHidden - 已隐藏');
+    })
   }
 
   build() {
     Navigation(this.pageStack) {
-      Row() {
-        Column() {
-          Text(this.message)
-            .fontSize(50)
-            .fontWeight(FontWeight.Bold)
-            .onClick(() => {
-              promptAction.showToast({
-                message: this.message,
-                alignment: Alignment.Bottom,
-              });
-              this.pageStack.pushPathByName("SplashScreen", null, false);
-            })
-        }
-        .width('100%')
-        .height('100%')
-      }
+      this.NavDestinationPage()
     }
+    .width('100%')
+    .height('100%')
+    .hideTitleBar(true)
+    .onAppear(() => {
+      console.log('[Index] onAppear - Navigation容器挂载完成');
+    })
+    .onDisAppear(() => {
+      console.log('[Index] onDisappear - Navigation容器卸载完成');
+    })
   }
 }
+
