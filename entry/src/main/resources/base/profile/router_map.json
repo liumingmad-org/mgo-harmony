@@ -7,6 +7,14 @@
       "data": {
         "description" : "this is Main"
       }
+    },
+    {
+      "name": "SignUp",
+      "pageSourceFile": "src/main/ets/pages/SignUp.ets",
+      "buildFunction": "SignUpBuilder",
+      "data": {
+        "description" : "this is Main"
+      }
     }
   ]
 }
