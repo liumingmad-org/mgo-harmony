@@ -13,11 +13,6 @@ export default struct SignUp {
   controller: TextInputController = new TextInputController();
 
   aboutToAppear(): void {
-    // const arr = this.pageStack.getParamByName('name') as object;
-    // console.log('SignUp ' + arr);
-    // for (let one of arr) {
-    //   console.log('SignUp ' + one);
-    // }
   }
 
   build() {
@@ -86,8 +81,8 @@ export default struct SignUp {
     }
     .onReady((context: NavDestinationContext) => {
       this.pageStack = context.pathStack;
-      const arr = this.pageStack.getParamByName('SignUp') as object;
-      console.log('SignUp ' + arr);
+      const username = this.pageStack.getParamByName('SignUp') as object;
+      this.nameText = JSON.stringify(username);
     })
   }
 }
