@@ -2,7 +2,7 @@
   "routerMap": [
     {
       "name": "SignIn",
-      "pageSourceFile": "src/main/ets/pages/SignIn.ets",
+      "pageSourceFile": "src/main/ets/pages/SignInPage.ets",
       "buildFunction": "SignInBuilder",
       "data": {
         "description" : "this is Main"
@@ -10,7 +10,7 @@
     },
     {
       "name": "SignUp",
-      "pageSourceFile": "src/main/ets/pages/SignUp.ets",
+      "pageSourceFile": "src/main/ets/pages/SignUpPage.ets",
       "buildFunction": "SignUpBuilder",
       "data": {
         "description" : "this is Main"

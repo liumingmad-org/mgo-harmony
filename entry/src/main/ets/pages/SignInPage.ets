@@ -6,11 +6,11 @@ import { FirstPage, IndexController } from "./Index";
 
 @Builder
 export function SignInBuilder(pageStack: NavPathStack) {
-  SignIn({ pageStack: pageStack });
+  SignInPage({ pageStack: pageStack });
 }
 
 @Component
-export default struct SignIn {
+export default struct SignInPage {
   @Prop controller: IndexController;
   @Prop pageStack: NavPathStack;
   @State nameText: string = '';

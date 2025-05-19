@@ -3,11 +3,11 @@ import { promptAction } from "@kit.ArkUI";
 
 @Builder
 export function SignUpBuilder(pageStack: NavPathStack) {
-  SignUp({ pageStack: pageStack });
+  SignUpPage({ pageStack: pageStack });
 }
 
 @Component
-export default struct SignUp {
+export default struct SignUpPage {
   @Prop pageStack: NavPathStack;
   @State nameText: string = '';
   @State emailText: string = '';

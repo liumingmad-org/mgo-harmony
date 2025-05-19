@@ -1,6 +1,6 @@
-import Main from './Main';
-import SignIn, { SignInBuilder } from './SignIn';
-import SplashScreen from './SplashScreen';
+import MainPage from './MainPage';
+import SignInPage from './SignInPage';
+import SplashPage from './SplashPage';
 
 export class IndexController {
   switchPage: (value: FirstPage) => void = () => {
@@ -57,13 +57,13 @@ struct Index {
   NavDestinationPage() {
     NavDestination() {
       if (this.page == FirstPage.SPLASH) {
-        SplashScreen({ pageStack: this.pageStack, controller: this.controller });
+        SplashPage({ pageStack: this.pageStack, controller: this.controller });
 
       } else if (this.page == FirstPage.MAIN) {
-        Main({ pageStack: this.pageStack });
+        MainPage({ pageStack: this.pageStack, controller: this.controller});
 
       } else if (this.page == FirstPage.SIGNIN) {
-        SignIn({ pageStack: this.pageStack, controller: this.controller});
+        SignInPage({ pageStack: this.pageStack, controller: this.controller});
       }
     }
     .hideTitleBar(true)

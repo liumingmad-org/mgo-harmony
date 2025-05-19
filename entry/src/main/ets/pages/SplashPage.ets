@@ -4,7 +4,7 @@ import { FirstPage, IndexController } from './Index';
 
 
 @Component
-export default struct SplashScreen {
+export default struct SplashPage {
   @Prop pageStack: NavPathStack;
   @Prop controller: IndexController;
 
