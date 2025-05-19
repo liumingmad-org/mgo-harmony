@@ -37,18 +37,6 @@ class MingTest {
 
 
 
-  logout() {
-    HttpService.getInstance().logout()
-      .then((response) => {
-        promptAction.showToast({
-          message: response.code + ', ' + response.message,
-          alignment: Alignment.Bottom,
-        });
 
-        if (response.code == 200) {
-          Global.cleanMyInfo();
-        }
-      });
-  }
 
 }

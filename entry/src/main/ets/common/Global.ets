@@ -18,7 +18,7 @@ export default class Global {
     Global.context = context;
     Global.pref = dataPreferences.getPreferencesSync(Global.context, {name: "user_settings"});
     Global.loadMyInfo();
-    console.log('global ' + Global.isLogin() + ', ' + Global.isTCPLogin());
+    console.log('global ' + Global.myInfo.username);
     return true;
   }
 

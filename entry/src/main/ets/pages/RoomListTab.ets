@@ -16,7 +16,7 @@ class DividerTmp {
 }
 
 @Component
-export default struct RoomListPage {
+export default struct RoomListTab {
   @Prop pageStack: NavPathStack;
   @State egDivider: DividerTmp = new DividerTmp(1, 60, 10, '#ffe9f0f0');
   @State data: Room[] = [];
@@ -31,10 +31,10 @@ export default struct RoomListPage {
       Progress({ value: 40, total: 150, type: ProgressType.Ring }).width(100).height(100)
     } else {
       List() {
-        ForEach(this.data, (item: string) => {
+        ForEach(this.data, (item: Room) => {
           ListItem() {
             Row() {
-              Text(item).fontSize(20)
+              Text(item.id).fontSize(20)
             }
             .width('100%')
             .justifyContent(FlexAlign.Start)

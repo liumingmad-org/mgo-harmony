@@ -1,7 +1,8 @@
-// Index.ets
-import promptAction from '@ohos.promptAction';
+import GameMatchTab from './GameMatchTab';
 import { IndexController } from './Index';
-import RoomListPage from './RoomListPage';
+import ProfileTab from './ProfileTab';
+import RoomListTab from './RoomListTab';
+import TitleBar from './TitleBar';
 
 @Component
 export default struct MainPage {
@@ -31,61 +32,48 @@ export default struct MainPage {
   }
 
   build() {
-    Column() {
-      Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
-        TabContent() {
-          RoomListPage()
-        }.tabBar(this.tabBuilder(0))
+    Flex({ direction: FlexDirection.Column }) {
+      // title bar
+      TitleBar({ controller: this.controller })
+
+      // tabs
+      Column() {
+        Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
+          TabContent() {
+            RoomListTab()
+          }.tabBar(this.tabBuilder(0))
 
 
-        TabContent() {
-          Column() {
-            Text('Tab2')
-              .fontSize(36)
-              .fontColor('#182431')
-              .fontWeight(500)
-              .opacity(0.4)
-              .margin({ top: 30, bottom: 56.5 })
-            Divider()
-              .strokeWidth(0.5)
-              .color('#182431')
-              .opacity(0.05)
-          }.width('100%')
-        }.tabBar(this.tabBuilder(1))
+          TabContent() {
+            GameMatchTab()
+          }.tabBar(this.tabBuilder(1))
 
 
-        TabContent() {
-          Column() {
-            Text('Tab3')
-              .fontSize(36)
-              .fontColor('#182431')
-              .fontWeight(500)
-              .opacity(0.4)
-              .margin({ top: 30, bottom: 56.5 })
-            Divider()
-              .strokeWidth(0.5)
-              .color('#182431')
-              .opacity(0.05)
-          }.width('100%')
-        }.tabBar(this.tabBuilder(2))
+          TabContent() {
+            ProfileTab()
+          }.tabBar(this.tabBuilder(2))
 
-      }
-      .vertical(false)
-      .barHeight(56)
-      .onChange((index: number) => {
-        // currentIndex控制TabContent显示页签
-        this.currentIndex = index;
-        this.selectedIndex = index;
-      })
-      .onAnimationStart((index: number, targetIndex: number, event: TabsAnimationEvent) => {
-        if (index === targetIndex) {
-          return;
         }
-        // selectedIndex控制自定义TabBar内Image和Text颜色切换
-        this.selectedIndex = targetIndex;
-      })
-      .backgroundColor('#F1F3F5')
-      .margin({ top: 38 })
-    }.width('100%')
+        .vertical(false)
+        .barHeight(56)
+        .onChange((index: number) => {
+          // currentIndex控制TabContent显示页签
+          this.currentIndex = index;
+          this.selectedIndex = index;
+        })
+        .onAnimationStart((index: number, targetIndex: number, event: TabsAnimationEvent) => {
+          if (index === targetIndex) {
+            return;
+          }
+          // selectedIndex控制自定义TabBar内Image和Text颜色切换
+          this.selectedIndex = targetIndex;
+        })
+        .backgroundColor('#F1F3F5')
+
+        // .margin({ top: 38 })
+      }
+      .width('100%')
+      .height('90%')
+    }
   }
 }
