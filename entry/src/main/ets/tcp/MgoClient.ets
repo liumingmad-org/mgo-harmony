@@ -192,7 +192,7 @@ export default class MgoClient {
       this._callbacks.set(this._requestId, onResponse);
     }
 
-    console.log(`writeToServer() ${this._requestId},  ${json}`);
+    console.log(`mgotest writeToServer() ${this._requestId},  ${json}`);
 
     const buffer = new ArrayBuffer(protocol.HEADER_SIZE + json.length);
     const view = new DataView(buffer);

@@ -10,23 +10,7 @@ export class SignInRequest {
   token?: string;
 }
 
-export class EnterRoomRequest {
-  room_id?: string;
-}
-
-export class ExitRoomRequest {
-  room_id?: string;
-}
-
-export class GetRoomInfoResquest {
-  room_id?: string;
-}
-
-export class GaveUpRequest {
-  room_id?: string;
-}
-
-export class GetChatMessagesRequest {
+export class RoomRequest {
   room_id?: string;
 }
 

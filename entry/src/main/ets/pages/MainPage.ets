@@ -1,6 +1,7 @@
 // Index.ets
 import promptAction from '@ohos.promptAction';
 import { IndexController } from './Index';
+import RoomListPage from './RoomListPage';
 
 @Component
 export default struct MainPage {
@@ -33,21 +34,7 @@ export default struct MainPage {
     Column() {
       Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
         TabContent() {
-          Column() {
-            Text('Tab1 nani')
-              .fontSize(36)
-              .fontColor(Color.Blue)
-              .fontWeight(500)
-              .opacity(0.4)
-              .margin({ top: 30, bottom: 56.5 })
-            Divider()
-              .strokeWidth(5)
-              .color(Color.White)
-              .opacity(0.05)
-          }
-          .width('100%')
-          .height('100%')
-          .backgroundColor(Color.Gray)
+          RoomListPage()
         }.tabBar(this.tabBuilder(0))
 
 

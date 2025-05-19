@@ -1,4 +1,5 @@
 import dataPreferences from '@ohos.data.preferences';
+import { JWTParser } from './JWTParser';
 
 export class MyInfo {
   id: number = -1;
@@ -25,8 +26,24 @@ export default class Global {
     Global.myInfo.id = Global.pref.getSync("id", "") as number;
     Global.myInfo.username = Global.pref.getSync("username", "") as string;
     Global.myInfo.email = Global.pref.getSync("email", "") as string;
-    Global.myInfo.token = Global.pref.getSync("token", "") as string;
-    Global.myInfo.tcpToken = Global.pref.getSync("tcpToken", "") as string;
+
+    // 如果 token 过期，则直接删掉
+    let httpToken = Global.pref.getSync("token", "") as string;
+    Global.myInfo.token = Global.isTokenExp(httpToken) ? '' : httpToken;
+
+    let tcpToken = Global.pref.getSync("tcpToken", "") as string;
+    Global.myInfo.tcpToken = Global.isTokenExp(tcpToken) ? '' : tcpToken;
+  }
+
+  static isTokenExp(token: string): boolean {
+    let res = JWTParser.parse(token);
+    if (res === null) {
+      return true;
+    }
+
+    let exp = (res.payload.exp ?? 0) * 1000;
+    let now = Date.now();
+    return exp < now;
   }
 
   static saveTCPToken(tcpToken: string) {
