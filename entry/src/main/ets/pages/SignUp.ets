@@ -1,3 +1,6 @@
+import HttpService from "../http/HttpService";
+import { promptAction } from "@kit.ArkUI";
+
 @Builder
 export function SignUpBuilder(pageStack: NavPathStack) {
   SignUp({ pageStack: pageStack });
@@ -70,8 +73,7 @@ export default struct SignUp {
         Row({ space: 20 }) {
           Button('注册')
             .onClick(() => {
-              console.log(this.nameText + ", " + this.passwordText + ", " + this.emailText);
-              this.pageStack.pop(this.nameText, true);
+              this.register(this.nameText, this.passwordText, this.emailText);
             })
         }
       }
@@ -84,5 +86,32 @@ export default struct SignUp {
       const username = this.pageStack.getParamByName('SignUp') as object;
       this.nameText = JSON.stringify(username);
     })
+  }
+
+  register(username: string, password: string, email: string) {
+    HttpService.getInstance().register(
+      {
+        username: username,
+        password: password,
+        email: email
+      }
+    ).then((response) => {
+      if (response.code != 200) {
+        throw new Error('register failed: ' + response.message);
+      }
+      promptAction.showToast({
+        message: '注册成功',
+        alignment: Alignment.Bottom,
+      });
+      this.pageStack.pop();
+    }
+    ).catch((err: Error) => {
+      promptAction.showToast({
+        message: '注册失败',
+        alignment: Alignment.Bottom,
+      });
+      console.error('注册失败:', err.message);
+      return false; // 所有异常情况统一返回 false
+    });
   }
 }

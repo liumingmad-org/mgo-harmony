@@ -35,39 +35,7 @@ class MingTest {
   //   }
   // }
 
-  login() {
-    HttpService.getInstance().login({
-      username: 'gouzi',
-      password: '123456'
 
-    }).then((resp) => {
-      if (resp.code != 200) {
-        return false;
-      }
-      let token = resp.data!.token;
-      Global.saveToken(token).then((success) => {
-        this.myInfo();
-        // this.logout();
-        // TCPService.getInstance().doSignIn();
-      });
-      return true;
-    });
-  }
-
-  register() {
-    HttpService.getInstance().register(
-      {
-        username: 'gouzi',
-        password: '123456',
-        email: 'mingxxd@gmail.com'
-      }
-    ).then((response) => {
-      promptAction.showToast({
-        message: response.code + ', ' + response.message,
-        alignment: Alignment.Bottom,
-      });
-    });
-  }
 
   logout() {
     HttpService.getInstance().logout()
@@ -83,17 +51,4 @@ class MingTest {
       });
   }
 
-  myInfo() {
-    HttpService.getInstance().myInfo()
-      .then((response) => {
-        promptAction.showToast({
-          message: response.code + ', ' + response.message,
-          alignment: Alignment.Bottom,
-        });
-
-        if (response.code == 200) {
-          Global.saveMyInfo(response.data!);
-        }
-      });
-  }
 }
