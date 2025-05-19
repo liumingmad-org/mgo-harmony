@@ -13,43 +13,44 @@ export default class Global {
   static pref: dataPreferences.Preferences;
   static myInfo: MyInfo = new MyInfo();
 
-  static async init(context: Context): Promise<boolean> {
+  static init(context: Context) {
     Global.context = context;
-    Global.pref = await dataPreferences.getPreferences(Global.context, "user_settings");
+    Global.pref = dataPreferences.getPreferencesSync(Global.context, {name: "user_settings"});
     Global.loadMyInfo();
+    console.log('global ' + Global.isLogin() + ', ' + Global.isTCPLogin());
     return true;
   }
 
-  static async loadMyInfo(): Promise<void> {
-    Global.myInfo.id = await Global.pref.get("id", "") as number;
-    Global.myInfo.username = await Global.pref.get("username", "") as string;
-    Global.myInfo.email = await Global.pref.get("email", "") as string;
-    Global.myInfo.token = await Global.pref.get("token", "") as string;
-    Global.myInfo.tcpToken = await Global.pref.get("tcpToken", "") as string;
+  static loadMyInfo() {
+    Global.myInfo.id = Global.pref.getSync("id", "") as number;
+    Global.myInfo.username = Global.pref.getSync("username", "") as string;
+    Global.myInfo.email = Global.pref.getSync("email", "") as string;
+    Global.myInfo.token = Global.pref.getSync("token", "") as string;
+    Global.myInfo.tcpToken = Global.pref.getSync("tcpToken", "") as string;
   }
 
-  static async saveTCPToken(tcpToken: string): Promise<boolean> {
-    await Global.pref.put("tcpToken", tcpToken);
+  static saveTCPToken(tcpToken: string) {
+    Global.pref.putSync("tcpToken", tcpToken);
+    Global.pref.flushSync();
     Global.myInfo.tcpToken = tcpToken;
-    return true;
   }
 
-  static async saveToken(token: string): Promise<boolean> {
-    await Global.pref.put("token", token);
+  static saveToken(token: string) {
+    Global.pref.putSync("token", token);
+    Global.pref.flushSync();
     Global.myInfo.token = token;
-    return true;
   }
 
-  static async saveMyInfo(info: MyInfo): Promise<boolean> {
-    await Global.pref.put("id", info.id);
-    await Global.pref.put("username", info.username);
-    await Global.pref.put("email", info.email);
-    return true;
+  static saveMyInfo(info: MyInfo) {
+    Global.pref.putSync("id", info.id);
+    Global.pref.putSync("username", info.username);
+    Global.pref.putSync("email", info.email);
+    Global.pref.flushSync();
+    Global.loadMyInfo();
   }
 
-  static async cleanMyInfo(): Promise<boolean> {
-    await Global.pref.clear();
-    return true;
+  static cleanMyInfo() {
+    Global.pref.clearSync();
   }
 
   static isLogin(): boolean {

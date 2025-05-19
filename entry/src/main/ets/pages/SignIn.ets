@@ -1,3 +1,9 @@
+import Global, { MyInfo } from "../common/Global";
+import HttpService from "../http/HttpService";
+import { promptAction } from "@kit.ArkUI";
+import TCPService from "../tcp/TCPService";
+import { FirstPage, IndexController } from "./Index";
+
 @Builder
 export function SignInBuilder(pageStack: NavPathStack) {
   SignIn({ pageStack: pageStack });
@@ -5,11 +11,12 @@ export function SignInBuilder(pageStack: NavPathStack) {
 
 @Component
 export default struct SignIn {
+  @Prop controller: IndexController;
   @Prop pageStack: NavPathStack;
   @State nameText: string = '';
   @State passwordText: string = '';
   @State passwordState: boolean = false;
-  controller: TextInputController = new TextInputController();
+  private inputController: TextInputController = new TextInputController();
 
   build() {
     Navigation(this.pageStack) {
@@ -18,7 +25,7 @@ export default struct SignIn {
           .fontSize(24)
           .fontColor(Color.Black)
 
-        TextInput({ text: this.nameText, placeholder: 'input your word...', controller: this.controller })
+        TextInput({ text: this.nameText, placeholder: 'input your word...', controller: this.inputController })
           .placeholderColor(Color.Grey)
           .placeholderFont({ size: 14, weight: 400 })
           .caretColor(Color.Blue)
@@ -53,13 +60,10 @@ export default struct SignIn {
         Row({ space: 20 }) {
           Button('登录')
             .onClick(() => {
-              console.log(this.nameText + ", " + this.passwordText);
+              this.login(this.nameText, this.passwordText);
             })
           Button('注册')
             .onClick(() => {
-              // this.pageStack.pushDestination({name: 'SignUp'});
-              // this.pageStack.pushDestinationByName('SignUp', this.nameText, true);
-              // this.pageStack.pushPathByName('SignUp', 'nani', true);
               this.pageStack.pushPathByName('SignUp', this.nameText, (popInfo) => {
                 const result = popInfo.result; // 接收子页面返回的参数
                 console.log('子页面返回结果:', result);
@@ -72,4 +76,53 @@ export default struct SignIn {
       .height('100%')
     }
   }
+
+  login(username: string, password: string) {
+    HttpService.getInstance()
+      .login({
+        username: username,
+        password: password
+      })
+      .then((resp) => {
+        if (resp.code != 200) {
+          throw new Error(`Login failed: code=${resp.code}`);
+        }
+        let token = resp.data!.token;
+        Global.saveToken(token);
+        return TCPService.getInstance().signIn({
+          token: Global.myInfo.token,
+          tcpToken: Global.myInfo.tcpToken
+        });
+      })
+      .then((resp) => {
+        if (resp === null) {
+          throw new Error('TCP server signIn failed');
+        }
+        Global.saveTCPToken(resp.token);
+        return HttpService.getInstance().myInfo();
+      })
+      .then((response) => {
+        if (response.code != 200) {
+          throw new Error('get myInfo failed');
+        }
+
+        Global.saveMyInfo(response.data!);
+        promptAction.showToast({
+          message: '登录成功',
+          alignment: Alignment.Bottom,
+        });
+        console.log("global login: " + Global.isLogin() + ", " + Global.isTCPLogin());
+        this.controller.switchPage(FirstPage.MAIN);
+      })
+      .catch((err: Error) => {
+        promptAction.showToast({
+          message: '登录失败',
+          alignment: Alignment.Bottom,
+        });
+        console.error('登录流程失败:', err.message);
+        return false; // 所有异常情况统一返回 false
+      });
+    return true;
+  }
 }
+

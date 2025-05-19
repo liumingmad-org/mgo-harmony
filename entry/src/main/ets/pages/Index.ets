@@ -63,7 +63,7 @@ struct Index {
         Main({ pageStack: this.pageStack });
 
       } else if (this.page == FirstPage.SIGNIN) {
-        SignIn({ pageStack: this.pageStack });
+        SignIn({ pageStack: this.pageStack, controller: this.controller});
       }
     }
     .hideTitleBar(true)
