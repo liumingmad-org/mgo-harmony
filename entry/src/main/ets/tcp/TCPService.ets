@@ -63,20 +63,7 @@ export default class TCPService {
       return;
     }
 
-    let tokenObj = JWTParser.parse(Global.myInfo.tcpToken);
-    if (tokenObj === null) {
-      return;
-    }
-
-    // 如果没过期，且过期时间小于 10天，则 refresh_token
-    let exp = (tokenObj.payload.exp ?? 0) * 1000;
-    let now = Date.now();
-
-    if (exp > now) {
-      return;
-    }
-
-    if (exp - now < 10 * 24 * 3600 * 1000) {
+    if (this.shouldRefreshToken()) {
       this.refreshToken(tcpToken)
         .then((resp) => {
           Global.saveTCPToken(resp.token);
@@ -84,7 +71,32 @@ export default class TCPService {
         .catch((err: Error) => {
           console.error(err.message);
         });
+      return;
     }
+
+    // handshake
+    this.handshake(tcpToken)
+      .then((resp) => {
+        console.log("handshake success");
+      })
+      .catch((err: Error) => {
+        console.error(err.message);
+      });
+  }
+
+  shouldRefreshToken(): boolean {
+    let tokenObj = JWTParser.parse(Global.myInfo.tcpToken);
+    if (tokenObj === null) {
+      return false;
+    }
+
+    // 如果过期时间小于 10天，则 refresh_token
+    let exp = (tokenObj.payload.exp ?? 0) * 1000;
+    let now = Date.now();
+    if (exp - now < 10 * 24 * 3600 * 1000) {
+      return true;
+    }
+    return false;
   }
 
   async sendRequest<R, P>(action: string, request: R): Promise<P> {
@@ -122,6 +134,10 @@ export default class TCPService {
 
   async refreshToken(tcpToken: string): Promise<SignInResponse> {
     return await this.sendRequest<SignInRequest, SignInResponse>('refresh_token', { tcpToken: tcpToken });
+  }
+
+  async handshake(tcpToken: string): Promise<SignInResponse> {
+    return await this.sendRequest<SignInRequest, SignInResponse>('handshake', {tcpToken: tcpToken});
   }
 
   async enterRoom(roomId: string): Promise<Room> {
