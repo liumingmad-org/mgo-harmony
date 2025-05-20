@@ -53,3 +53,32 @@ export class ChatMessage {
 export class GameMatchResponse {
   waiting_seconds?: number;
 }
+
+export class StartGameData {
+  room?: Room;
+}
+
+export class MoveData {
+  room_id?: string;
+  player_id?: string;
+  stone?: Stone;
+  board?: Board;
+}
+
+export class MoveTimeoutMessage {
+  room_id?: string;
+  player_id?: string;
+}
+
+export class RClock {
+  preTime?: number;
+  readSecondCount?: number;
+  moveTime?: number;
+}
+
+export class ClockTickMessage {
+  room_id?: string;
+  b_clock?: RClock;
+  w_clock?: RClock;
+}
+

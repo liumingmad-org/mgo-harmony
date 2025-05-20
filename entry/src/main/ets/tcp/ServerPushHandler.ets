@@ -1,4 +1,5 @@
 import { ArrayList, List } from "@kit.ArkTS";
+import { ChatMessage, ClockTickMessage, MoveData, MoveTimeoutMessage, StartGameData } from "./TCPResponse";
 
 export class PushMessage<T> {
   action?: string;
@@ -7,19 +8,19 @@ export class PushMessage<T> {
 
 export interface  PushMessageListener {
   // 匹配到对手，开始游戏
-  onStartGame?: ()=>void;
+  onStartGame?: (data: StartGameData)=>void;
 
   // room内有人落子
-  onMove?: ()=>void;
+  onMove?: (data: MoveData)=>void;
 
   // room内有人发信息
-  onChat?: ()=>void;
+  onChat?: (data: ChatMessage)=>void;
 
   // room内落子超时
-  onMoveTimeout?: ()=>void;
+  onMoveTimeout?: (data: MoveTimeoutMessage)=>void;
 
   // room内时钟走动
-  onClockTick?: ()=>void;
+  onClockTick?: (data: ClockTickMessage)=>void;
 
 }
 
@@ -43,24 +44,24 @@ export default class ServerPushHandler {
 
   for (let listener of this._messageListeners) {
     if (pmsg.action == 'start_game') {
-      // StartGameData data = StartGameData.fromJson(pmsg.data!);
-      // listener.onStartGame?.call(data);
+      let data: StartGameData = JSON.parse(pmsg.data!);
+      listener.onStartGame?.(data);
 
     } else if (pmsg.action == 'move') {
-      // MoveData data = MoveData.fromJson(pmsg.data!);
-      // listener.onMove?.call(data);
+      let data: MoveData = JSON.parse(pmsg.data!);
+      listener.onMove?.(data);
 
     } else if (pmsg.action == 'chat_message') {
-      // ChatMessage data = ChatMessage.fromJson(pmsg.data!);
-      // listener.onChat?.call(data);
+      let data: ChatMessage = JSON.parse(pmsg.data!);
+      listener.onChat?.(data);
 
     } else if (pmsg.action == 'move_timeout') {
-      // MoveTimeoutMessage data = MoveTimeoutMessage.fromJson(pmsg.data!);
-      // listener.onMoveTimeout?.call(data);
+      let data: MoveTimeoutMessage = JSON.parse(pmsg.data!);
+      listener.onMoveTimeout?.(data);
 
     } else if (pmsg.action == 'clock_tick') {
-      // ClockTickMessage data = ClockTickMessage.fromJson(pmsg.data!);
-      // listener.onClockTick?.call(data);
+      let data: ClockTickMessage = JSON.parse(pmsg.data!);
+      listener.onClockTick?.(data);
     }
   }
 }

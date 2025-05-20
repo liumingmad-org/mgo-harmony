@@ -8,15 +8,14 @@ import ServerPushHandler, { PushMessageListener } from "../tcp/ServerPushHandler
 @Component
 export default struct GameMatchTab {
   @Prop pageStack: NavPathStack;
-
   private customDialogId: number = 0;
   private timerId: number = 0;
   @State waittingSeconds: number = -1;
-
   private uiContext: UIContext = this.getUIContext();
   private mServerPushHandler: ServerPushHandler = new ServerPushHandler();
   private mServerPushListener: PushMessageListener = {
     onStartGame: () => {
+      this.closeDialog();
       this.pageStack.pushPathByName('RoomPage', null);
     }
   };
@@ -106,15 +105,14 @@ export default struct GameMatchTab {
       if (this.waittingSeconds > 0) {
         this.showDialog();
       }
-    })
-      .catch((err: Error) => {
-        promptAction.showToast({
-          message: '匹配失败',
-          alignment: Alignment.Bottom,
-        });
-        console.error('匹配失败:', err.message);
-        return false; // 所有异常情况统一返回 false
+    }).catch((err: Error) => {
+      promptAction.showToast({
+        message: '匹配失败',
+        alignment: Alignment.Bottom,
       });
+      console.error('匹配失败:', err.message);
+      return false; // 所有异常情况统一返回 false
+    });
   }
 
   @Builder
