@@ -1,6 +1,7 @@
 import { Room } from "../tcp/TCPResponse";
 import TCPService from "../tcp/TCPService";
 import { AnimateToExample } from "./AnimateToExample";
+import { IndexController } from "./Index";
 import RotateLoading from "./RotateLoading";
 
 class DividerTmp {
@@ -19,7 +20,7 @@ class DividerTmp {
 
 @Component
 export default struct RoomListTab {
-  @Prop pageStack: NavPathStack;
+  @Prop controller: IndexController;
   @State egDivider: DividerTmp = new DividerTmp(1, 60, 10, '#ffe9f0f0');
   @State datas: Room[] = [];
   @State isLoading: boolean = true;
@@ -43,6 +44,9 @@ export default struct RoomListTab {
             .height(70)
           }
           .backgroundColor('#ffa1a1f1')
+          .onClick(()=>{
+            this.controller.goToPage('RoomPage');
+          })
         }, (item: string) => JSON.stringify(item))
       }
       .width('100%')

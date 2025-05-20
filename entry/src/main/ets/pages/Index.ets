@@ -3,8 +3,8 @@ import SignInPage from './SignInPage';
 import SplashPage from './SplashPage';
 
 export class IndexController {
-  switchPage: (value: FirstPage) => void = () => {
-  };
+  switchPage: (value: FirstPage) => void = () => {};
+  goToPage: (page: string) => void = () => {};
 }
 
 export enum FirstPage {
@@ -27,6 +27,9 @@ struct Index {
     console.log('[Index] aboutToAppear - 组件即将创建');
     this.controller.switchPage = (page) => {
       this.page = page;
+    }
+    this.controller.goToPage = (page) => {
+      this.pageStack.pushPathByName(page, null);
     }
   }
 

@@ -36,11 +36,11 @@ export default struct MainPage {
       Column() {
         Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
           TabContent() {
-            RoomListTab()
+            RoomListTab({ controller: this.controller })
           }.tabBar(this.tabBuilder(0))
 
           TabContent() {
-            GameMatchTab({ pageStack: this.pageStack })
+            GameMatchTab({ controller: this.controller })
           }.tabBar(this.tabBuilder(1))
 
           TabContent() {

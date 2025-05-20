@@ -1,9 +1,9 @@
 import { ArrayList, List } from "@kit.ArkTS";
 import { ChatMessage, ClockTickMessage, MoveData, MoveTimeoutMessage, StartGameData } from "./TCPResponse";
 
-export class PushMessage<T> {
+export class PushMessage {
   action?: string;
-  data?: T;
+  data?: object;
 }
 
 export interface  PushMessageListener {
@@ -39,29 +39,24 @@ export default class ServerPushHandler {
   }
 
   run(json: string): void {
-  let pmsg = JSON.parse(json) as PushMessage<string>;
+  let pmsg = JSON.parse(json) as PushMessage;
   console.log("server push: " + pmsg);
 
   for (let listener of this._messageListeners) {
     if (pmsg.action == 'start_game') {
-      let data: StartGameData = JSON.parse(pmsg.data!);
-      listener.onStartGame?.(data);
+      listener.onStartGame?.(pmsg.data as StartGameData);
 
     } else if (pmsg.action == 'move') {
-      let data: MoveData = JSON.parse(pmsg.data!);
-      listener.onMove?.(data);
+      listener.onMove?.(pmsg.data as MoveData);
 
     } else if (pmsg.action == 'chat_message') {
-      let data: ChatMessage = JSON.parse(pmsg.data!);
-      listener.onChat?.(data);
+      listener.onChat?.(pmsg.data as ChatMessage);
 
     } else if (pmsg.action == 'move_timeout') {
-      let data: MoveTimeoutMessage = JSON.parse(pmsg.data!);
-      listener.onMoveTimeout?.(data);
+      listener.onMoveTimeout?.(pmsg.data as MoveTimeoutMessage);
 
     } else if (pmsg.action == 'clock_tick') {
-      let data: ClockTickMessage = JSON.parse(pmsg.data!);
-      listener.onClockTick?.(data);
+      listener.onClockTick?.(pmsg.data as ClockTickMessage);
     }
   }
 }

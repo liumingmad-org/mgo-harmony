@@ -3,29 +3,31 @@ import Global from "../common/Global";
 import TCPService from "../tcp/TCPService";
 import { ImmersiveMode, LevelMode, promptAction } from "@kit.ArkUI";
 import ServerPushHandler, { PushMessageListener } from "../tcp/ServerPushHandler";
+import { IndexController } from "./Index";
 
 
 @Component
 export default struct GameMatchTab {
-  @Prop pageStack: NavPathStack;
+  @Prop controller: IndexController;
+
   private customDialogId: number = 0;
   private timerId: number = 0;
   @State waittingSeconds: number = -1;
   private uiContext: UIContext = this.getUIContext();
-  private mServerPushHandler: ServerPushHandler = new ServerPushHandler();
   private mServerPushListener: PushMessageListener = {
     onStartGame: () => {
+      console.log('mgotest onStartGame');
       this.closeDialog();
-      this.pageStack.pushPathByName('RoomPage', null);
+      this.controller.goToPage('RoomPage');
     }
   };
 
   aboutToAppear() {
-    this.mServerPushHandler.addMessageListener(this.mServerPushListener);
+    TCPService.getInstance().getServerPushHandler().addMessageListener(this.mServerPushListener);
   }
 
   aboutToDisappear() {
-    this.mServerPushHandler.removeMessageListener(this.mServerPushListener);
+    TCPService.getInstance().getServerPushHandler().removeMessageListener(this.mServerPushListener);
   }
 
   @Builder
@@ -77,21 +79,19 @@ export default struct GameMatchTab {
   }
 
   build() {
-    Navigation(this.pageStack) {
-      Column() {
-        this.Item(0)
-        Divider().strokeWidth(1).color(Color.Gray).opacity(0.5)
+    Column() {
+      this.Item(0)
+      Divider().strokeWidth(1).color(Color.Gray).opacity(0.5)
 
-        this.Item(1)
-        Divider().strokeWidth(1).color(Color.Gray).opacity(0.5)
+      this.Item(1)
+      Divider().strokeWidth(1).color(Color.Gray).opacity(0.5)
 
-        this.Item(2)
-        Divider().strokeWidth(1).color(Color.Gray).opacity(0.5)
-      }
-      .width('100%')
-      .height('100%')
-      .justifyContent(FlexAlign.Start)
+      this.Item(2)
+      Divider().strokeWidth(1).color(Color.Gray).opacity(0.5)
     }
+    .width('100%')
+    .height('100%')
+    .justifyContent(FlexAlign.Start)
   }
 
   matchPlayer(index: number): void {
@@ -122,8 +122,6 @@ export default struct GameMatchTab {
       Row() {
         Button("Cancel").onClick(() => {
           this.closeDialog();
-          // for test
-          this.pageStack.pushPathByName('RoomPage', null);
         })
       }
     }.padding(20)
