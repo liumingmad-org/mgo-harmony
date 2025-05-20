@@ -40,11 +40,9 @@ export default struct MainPage {
             RoomListTab()
           }.tabBar(this.tabBuilder(0))
 
-
           TabContent() {
             GameMatchTab()
           }.tabBar(this.tabBuilder(1))
-
 
           TabContent() {
             ProfileTab()
