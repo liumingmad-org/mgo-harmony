@@ -51,7 +51,6 @@ export default class HttpService {
 	}
 
   httpRequest(url: string, method: http.RequestMethod, params?: string): Promise<string> {
-    // options.headers["Authorization"] = "Bearer $token";
     const httpRequest = http.createHttp();
     return httpRequest.request(
       url,

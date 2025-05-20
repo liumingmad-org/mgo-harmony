@@ -5,6 +5,7 @@ export class MyInfo {
   id: number = -1;
   username: string = '';
   email: string = '';
+  level: number = 0;
   token: string = '';
   tcpToken: string = '';
 }

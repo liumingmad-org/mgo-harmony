@@ -5,26 +5,21 @@ export class PushMessage<T> {
   data?: T;
 }
 
-export class PushMessageListener {
+export interface  PushMessageListener {
   // 匹配到对手，开始游戏
-  // Function(StartGameData)? onStartGame;
-  public onStartGame?: ()=>void;
+  onStartGame?: ()=>void;
 
   // room内有人落子
-  // final void Function(MoveData)? onMove;
-  public onMove?: ()=>void;
+  onMove?: ()=>void;
 
   // room内有人发信息
-  // final void Function(ChatMessage)? onChat;
-  public onChat?: ()=>void;
+  onChat?: ()=>void;
 
   // room内落子超时
-  // final void Function(MoveTimeoutMessage)? onMoveTimeout;
-  public onMoveTimeout?: ()=>void;
+  onMoveTimeout?: ()=>void;
 
   // room内时钟走动
-  // final void Function(ClockTickMessage)? onClockTick;
-  public onClockTick?: ()=>void;
+  onClockTick?: ()=>void;
 
 }
 

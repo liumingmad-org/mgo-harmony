@@ -13,7 +13,6 @@ export default struct MainPage {
   @State currentIndex: number = 0;
   @State selectedIndex: number = 0;
   private tabController: TabsController = new TabsController();
-
   private tabName: string[] = ['Room', 'Game', 'Profile'];
 
   @Builder
@@ -41,7 +40,7 @@ export default struct MainPage {
           }.tabBar(this.tabBuilder(0))
 
           TabContent() {
-            GameMatchTab()
+            GameMatchTab({ pageStack: this.pageStack })
           }.tabBar(this.tabBuilder(1))
 
           TabContent() {

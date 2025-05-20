@@ -15,6 +15,15 @@
       "data": {
         "description" : "this is Main"
       }
+    },
+    {
+      "name": "RoomPage",
+      "pageSourceFile": "src/main/ets/pages/RoomPage.ets",
+      "buildFunction": "RoomBuilder",
+      "data": {
+        "description" : "this is Main"
+      }
     }
+
   ]
 }
