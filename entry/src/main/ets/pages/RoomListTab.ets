@@ -1,5 +1,7 @@
 import { Room } from "../tcp/TCPResponse";
 import TCPService from "../tcp/TCPService";
+import { AnimateToExample } from "./AnimateToExample";
+import RotateLoading from "./RotateLoading";
 
 class DividerTmp {
   strokeWidth: Length = 1;
@@ -19,7 +21,7 @@ class DividerTmp {
 export default struct RoomListTab {
   @Prop pageStack: NavPathStack;
   @State egDivider: DividerTmp = new DividerTmp(1, 60, 10, '#ffe9f0f0');
-  @State data: Room[] = [];
+  @State datas: Room[] = [];
   @State isLoading: boolean = true;
 
   aboutToAppear() {
@@ -28,23 +30,25 @@ export default struct RoomListTab {
 
   build() {
     if (this.isLoading) {
-      Progress({ value: 40, total: 150, type: ProgressType.Ring }).width(100).height(100)
+      RotateLoading();
     } else {
       List() {
-        ForEach(this.data, (item: Room) => {
+        ForEach(this.datas, (item: Room) => {
           ListItem() {
             Row() {
-              Text(item.id).fontSize(20)
+              Text(item.id)
+                .fontSize(20)
             }
             .width('100%')
-            .justifyContent(FlexAlign.Start)
+            .height(70)
           }
+          .backgroundColor('#ffa1a1f1')
         }, (item: string) => JSON.stringify(item))
       }
+      .width('100%')
+      .height('100%')
       .scrollBar(BarState.Auto)
       .divider(this.egDivider)
-      .backgroundColor('#FFF1F3F5')
-      .alignListItem(ListItemAlign.Center)
     }
   }
 
@@ -52,7 +56,7 @@ export default struct RoomListTab {
     this.isLoading = true;
     TCPService.getInstance().getRoomList()
       .then((resp) => {
-        this.data = resp;
+        this.datas = resp;
         this.isLoading = false;
       })
       .catch((err: Error) => {

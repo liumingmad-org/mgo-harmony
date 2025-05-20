@@ -13,7 +13,6 @@ export default struct TitleBar {
         .fontColor(Color.Black)
         .fontSize(20)
         .margin({ left: 10, right: 10 })
-        .backgroundColor(Color.Brown)
         .onClick((event) => {
           console.log('click');
         })
@@ -21,7 +20,6 @@ export default struct TitleBar {
         .fontColor(Color.Black)
         .fontSize(20)
         .margin({ left: 10, right: 10 })
-        .backgroundColor(Color.Brown)
         .onClick((event) => {
           this.logout();
         })

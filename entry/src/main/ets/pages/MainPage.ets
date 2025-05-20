@@ -14,15 +14,12 @@ export default struct MainPage {
   @State selectedIndex: number = 0;
   private tabController: TabsController = new TabsController();
 
+  private tabName: string[] = ['Room', 'Game', 'Profile'];
+
   @Builder
   tabBuilder(index: number) {
     Column() {
-      Image(this.selectedIndex === index ? '/common/public_icon_on.svg' : '/common/public_icon_off.svg')
-        .width(24)
-        .height(24)
-        .margin({ bottom: 4 })
-        .objectFit(ImageFit.Contain)
-      Text(`Tab${index + 1}`)
+      Text(this.tabName[index])
         .fontColor(this.selectedIndex === index ? this.selectedFontColor : this.fontColor)
         .fontSize(14)
         .fontWeight(500)
@@ -69,8 +66,6 @@ export default struct MainPage {
           this.selectedIndex = targetIndex;
         })
         .backgroundColor('#F1F3F5')
-
-        // .margin({ top: 38 })
       }
       .width('100%')
       .height('90%')
