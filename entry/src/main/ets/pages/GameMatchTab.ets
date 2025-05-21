@@ -4,21 +4,21 @@ import TCPService from "../tcp/TCPService";
 import { ImmersiveMode, LevelMode, promptAction } from "@kit.ArkUI";
 import ServerPushHandler, { PushMessageListener } from "../tcp/ServerPushHandler";
 import { IndexController } from "./Index";
+import { StartGameData } from "../tcp/TCPResponse";
 
 
 @Component
 export default struct GameMatchTab {
   @Prop controller: IndexController;
-
   private customDialogId: number = 0;
   private timerId: number = 0;
   @State waittingSeconds: number = -1;
   private uiContext: UIContext = this.getUIContext();
   private mServerPushListener: PushMessageListener = {
-    onStartGame: () => {
+    onStartGame: (data: StartGameData) => {
       console.log('mgotest onStartGame');
       this.closeDialog();
-      this.controller.goToPage('RoomPage');
+      this.controller.goToPage('RoomPage', data.room!.id ?? '');
     }
   };
 

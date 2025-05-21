@@ -32,6 +32,8 @@ export default struct RoomListTab {
   build() {
     if (this.isLoading) {
       RotateLoading();
+    } else if (this.datas.length == 0) {
+      Text('No rooms available')
     } else {
       List() {
         ForEach(this.datas, (item: Room) => {
@@ -45,7 +47,7 @@ export default struct RoomListTab {
           }
           .backgroundColor('#ffa1a1f1')
           .onClick(()=>{
-            this.controller.goToPage('RoomPage');
+            this.controller.goToPage('RoomPage', item.id);
           })
         }, (item: string) => JSON.stringify(item))
       }

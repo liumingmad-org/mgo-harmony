@@ -9,10 +9,10 @@ export class SignInResponse {
 }
 
 export class Player {
-  id?: string;
-  level?: number;
-  name?: string;
-  color?: string;
+  id: string = '';
+  level: number = 0;
+  name: string = '';
+  color: string = '';
 }
 
 export class Stone {

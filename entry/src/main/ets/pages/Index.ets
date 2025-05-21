@@ -4,7 +4,7 @@ import SplashPage from './SplashPage';
 
 export class IndexController {
   switchPage: (value: FirstPage) => void = () => {};
-  goToPage: (page: string) => void = () => {};
+  goToPage: (page: string, param?: Object) => void = () => {};
 }
 
 export enum FirstPage {
@@ -28,8 +28,8 @@ struct Index {
     this.controller.switchPage = (page) => {
       this.page = page;
     }
-    this.controller.goToPage = (page) => {
-      this.pageStack.pushPathByName(page, null);
+    this.controller.goToPage = (page, param) => {
+      this.pageStack.pushPathByName(page, param ?? null);
     }
   }
 
