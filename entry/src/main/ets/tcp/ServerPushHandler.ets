@@ -31,7 +31,7 @@ export default class ServerPushHandler {
     this._messageListeners.add(listener);
   }
 
-  removeMessageListener(listener: PushMessageListener) {
+  removeMessageListener(listener?: PushMessageListener) {
     if (listener == null) {
       return;
     }

@@ -1,11 +1,19 @@
 import { PushMessageListener } from "../tcp/ServerPushHandler";
-import { ChatMessage, ClockTickMessage, MoveData, MoveTimeoutMessage, Room, StartGameData } from "../tcp/TCPResponse";
+import {
+  ChatMessage,
+  ClockTickMessage,
+  MoveData,
+  MoveTimeoutMessage,
+  RClock,
+  Room,
+  StartGameData
+} from "../tcp/TCPResponse";
 import TCPService from "../tcp/TCPService";
 import BoardWidget from "./BoardWidget";
 import GoBoard from "./BoardWidget";
 import ChatWidget from "./ChatWidget";
 import PlayerInfoWidget from "./PlayerInfoWidget";
-import { RoomProvider } from "./RoomProvider";
+import { RoomProvider, TimerText } from "./RoomProvider";
 import RotateLoading from "./RotateLoading";
 
 @Builder
@@ -17,43 +25,67 @@ export function RoomBuilder(pageStack: NavPathStack) {
 export default struct RoomPage {
   @Prop pageStack: NavPathStack;
   @State isLoadingRoomInfo: boolean = true;
-
   // player info
   @State blackName: string = '';
   @State whiteName: string = '';
   @State blackTime: string = '';
   @State whiteTime: string = '';
-
   private roomId: string = '';
   private room?: Room;
   private provider?: RoomProvider;
-  private pushMessageListener: PushMessageListener = {
-    onStartGame(data: StartGameData) {
+  private pushMessageListener?: PushMessageListener;
 
-    },
+  aboutToAppear() {
 
-    onMove(data: MoveData) {
+    this.pushMessageListener = {
+      onStartGame: (data) => {
 
-    },
+      },
 
-    onChat(data: ChatMessage) {
+      onMove: (data) => {
 
-    },
+      },
 
-    onMoveTimeout(data: MoveTimeoutMessage) {
+      onChat: (data) => {
 
-    },
+      },
 
-    onClockTick(data: ClockTickMessage) {
-      // _blackTimeText.preTime = data.b_clock.preTime;
-      // _blackTimeText.readSecondCount = data.b_clock.readSecondCount;
-      // _blackTimeText.moveTime = data.b_clock.moveTime;
-      //
-      // _whiteTimeText.preTime = data.w_clock.preTime;
-      // _whiteTimeText.readSecondCount = data.w_clock.readSecondCount;
-      // _whiteTimeText.moveTime = data.w_clock.moveTime;
-    },
-  };
+      onMoveTimeout: (data) => {
+
+      },
+
+      onClockTick: (data) => {
+        this.updateGoClock(data.b_clock!, data.w_clock!);
+      },
+    };
+    TCPService.getInstance().getServerPushHandler().addMessageListener(this.pushMessageListener);
+  }
+
+  aboutToDisappear() {
+    TCPService.getInstance().getServerPushHandler().removeMessageListener(this.pushMessageListener);
+  }
+
+  initGoClock(preTime: number, readSecondCount: number, moveTime: number) {
+    const bc: RClock = {
+      preTime: preTime,
+      readSecondCount: readSecondCount,
+      moveTime: moveTime
+    };
+    const wc: RClock = {
+      preTime: preTime,
+      readSecondCount: readSecondCount,
+      moveTime: moveTime
+    };
+    this.updateGoClock(bc, wc);
+  }
+
+  updateGoClock(bc: RClock, wc: RClock) {
+    let bText = new TimerText(bc.preTime, bc.readSecondCount, bc.moveTime);
+    this.blackTime = bText.getText();
+
+    let wText = new TimerText(wc.preTime, wc.readSecondCount, wc.moveTime);
+    this.whiteTime = wText.getText();
+  }
 
   build() {
     NavDestination() {
@@ -113,7 +145,11 @@ export default struct RoomPage {
     this.room = room;
     this.provider = new RoomProvider(this.room);
 
+    // player info
     this.blackName = this.provider.getBalckPlayer().name;
     this.whiteName = this.provider.getWhitePlayer().name;
+    this.initGoClock(this.room?.preTime!, this.room?.readSecondCount!, this.room?.moveTime!);
+
+    // board
   }
 }

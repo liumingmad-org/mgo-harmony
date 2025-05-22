@@ -1,10 +1,10 @@
 import Global from "../common/Global";
 import { Player, Room } from "../tcp/TCPResponse";
 
-class TimerText {
-  preTime: number; // unit: second
-  readSecondCount: number; // unit: 3次
-  moveTime: number; // unit: second
+export class TimerText {
+  private preTime: number; // unit: second
+  private readSecondCount: number; // unit: 3次
+  private moveTime: number; // unit: second
 
   constructor(preTime: number, readSecondCount: number, moveTime: number) {
     this.preTime = preTime;
@@ -13,22 +13,24 @@ class TimerText {
   }
 
   getMoveTimeText(): string {
-    let minute: number = this.moveTime / 60;
+    let minute: number = Math.floor(this.moveTime / 60);
     let second: number = this.moveTime % 60;
-    return `${minute}:${second < 10 ? '0' : ''}${second}`;
+    let preSec = second < 10 ? '0' : '';
+    return `${minute}:${preSec}${second}`;
   }
 
   getPreTimeText(): string {
     let minute = this.preTime / 60;
     let second = this.preTime % 60;
-    return `${minute}:${second < 10 ? '0' : ''}${second}`;
+    let preSec = second < 10 ? '0' : '';
+    return `${minute}:${preSec}${second}`;
   }
 
   getText(): string {
     if (this.readSecondCount == 0) {
       return this.getMoveTimeText();
     } else {
-      return `${this.readSecondCount}次 ${this.getPreTimeText()}}`;
+      return `${this.readSecondCount}次 ${this.getPreTimeText()}`;
     }
   }
 

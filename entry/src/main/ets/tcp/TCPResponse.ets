@@ -71,9 +71,9 @@ export class MoveTimeoutMessage {
 }
 
 export class RClock {
-  preTime?: number;
-  readSecondCount?: number;
-  moveTime?: number;
+  preTime: number = 0;
+  readSecondCount: number = 0;
+  moveTime: number = 0;
 }
 
 export class ClockTickMessage {
