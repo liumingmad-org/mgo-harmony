@@ -6,6 +6,11 @@ import * as protocol from './ProtocolParser'
 import RingBuffer from './RingBuffer'
 import TCPResponse from './TCPResponse';
 import ServerPushHandler from './ServerPushHandler';
+import { List } from "@kit.ArkTS";
+
+export interface TCPClientListener {
+  onConnectStateChanged: (state: MgoClientState) => void;
+}
 
 export enum MgoClientState {
   DISCONNECTED,
@@ -38,13 +43,27 @@ export default class MgoClient {
   _requestId: number = 0;
   _callbacks = new Map<number, (json: string) => void>();
 
-  _onConnected?: ()=>void;
-  setOnConnectedListener(onConnected: () => void): void {
-    this._onConnected = onConnected;
+  private _Listeners: List<TCPClientListener> = new List<TCPClientListener>();
+  addListener(listener: TCPClientListener): void {
+    this._Listeners.add(listener);
   }
 
-  isConnected(): boolean {
-    return this._state == MgoClientState.CONNECTED;
+  removeListener(listener: TCPClientListener) {
+    if (listener == null) {
+      return;
+    }
+    this._Listeners.remove(listener);
+  }
+
+  changeConnectState(newState: MgoClientState) {
+    this._state = newState;
+    for (let listener of this._Listeners) {
+      listener.onConnectStateChanged(newState);
+    }
+  }
+
+  getConnectState(): MgoClientState {
+    return this._state;
   }
 
   constructor(host: string, port: number) {
@@ -59,48 +78,47 @@ export default class MgoClient {
 
     this._socket.on('connect', () => {
       console.info('mgotest Connection connect');
-      this._onConnected?.();
+      this.changeConnectState(MgoClientState.CONNECTED);
     });
 
     this._socket.on('close', () => {
       console.info('mgotest Connection closed');
       clearInterval(this._heartbeatTimerId);
       clearTimeout(this._reconnectTimerId);
-      this._state = MgoClientState.CLOSED;
+      this.changeConnectState(MgoClientState.CLOSED);
+      this._scheduleReconnect();
     });
 
     this._socket.on('error', (err) => {
       console.error('mgotest Connection error:', err);
       clearInterval(this._heartbeatTimerId);
-      this._state = MgoClientState.DISCONNECTED;
+      this.changeConnectState(MgoClientState.DISCONNECTED);
       this._scheduleReconnect();
     });
   }
 
-  async connect(): Promise<boolean> {
+  async connect(): Promise<void> {
     console.info("mgotest connect()=>" + this._host + ":" + this._port + ", " + this._state);
 
     if (this._state != MgoClientState.DISCONNECTED) {
-      return true;
+      return;
     }
 
-    this._state = MgoClientState.CONNECTING;
+    this.changeConnectState(MgoClientState.CONNECTING);
     await this._socket.connect({ address: { address: this._host, port: this._port }, timeout: 5000 })
       .then(() => {
-        this._state = MgoClientState.CONNECTED;
+        this.changeConnectState(MgoClientState.CONNECTED);
         console.log(`mgotest 连接成功: ${this._host}:${this._port}`);
 
       }).catch((err: BusinessError) => {
         console.log('mgotest 连接失败 ' + err.code + ", " + err.name + ", " + err.message);
-        this._state = MgoClientState.DISCONNECTED;
+        this.changeConnectState(MgoClientState.DISCONNECTED);
         this._scheduleReconnect();
       });
 
     this._heartbeatTimerId = setInterval(() => {
       this.sendHeartbeat();
     }, 5000);
-
-    return this.isConnected();
   }
 
   close(): void {
@@ -160,7 +178,7 @@ export default class MgoClient {
         } else if (header.command == protocol.COMMAND_SERVER_PUSH) {
           let uint8 = this._buffer.peekBulk(protocol.HEADER_SIZE, header.dataLength);
           let jsonStr = new util.TextDecoder().decodeToString(uint8);
-          console.log(`mgotest server push: ${header.serialNumber} ${jsonStr}`);
+          console.log(`mgotest server push: ${jsonStr}`);
           this._serverPushHandler.run(jsonStr);
         }
 

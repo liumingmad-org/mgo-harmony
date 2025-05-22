@@ -6,6 +6,7 @@ import { FirstPage, IndexController } from "./Index";
 @Component
 export default struct TitleBar {
   @Prop controller: IndexController;
+  @Prop tcpConnectStateColor: string = '#939393';
 
   build() {
     Row() {
@@ -26,7 +27,7 @@ export default struct TitleBar {
     }
     .width('100%')
     .height('10%')
-    .backgroundColor(Color.Gray)
+    .backgroundColor(this.tcpConnectStateColor)
   }
 
   logout() {

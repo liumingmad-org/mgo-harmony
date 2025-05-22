@@ -1,4 +1,5 @@
-import { Room } from "../tcp/TCPResponse";
+import { PushMessageListener } from "../tcp/ServerPushHandler";
+import { ChatMessage, ClockTickMessage, MoveData, MoveTimeoutMessage, Room, StartGameData } from "../tcp/TCPResponse";
 import TCPService from "../tcp/TCPService";
 import BoardWidget from "./BoardWidget";
 import GoBoard from "./BoardWidget";
@@ -20,10 +21,39 @@ export default struct RoomPage {
   // player info
   @State blackName: string = '';
   @State whiteName: string = '';
+  @State blackTime: string = '';
+  @State whiteTime: string = '';
 
   private roomId: string = '';
   private room?: Room;
   private provider?: RoomProvider;
+  private pushMessageListener: PushMessageListener = {
+    onStartGame(data: StartGameData) {
+
+    },
+
+    onMove(data: MoveData) {
+
+    },
+
+    onChat(data: ChatMessage) {
+
+    },
+
+    onMoveTimeout(data: MoveTimeoutMessage) {
+
+    },
+
+    onClockTick(data: ClockTickMessage) {
+      // _blackTimeText.preTime = data.b_clock.preTime;
+      // _blackTimeText.readSecondCount = data.b_clock.readSecondCount;
+      // _blackTimeText.moveTime = data.b_clock.moveTime;
+      //
+      // _whiteTimeText.preTime = data.w_clock.preTime;
+      // _whiteTimeText.readSecondCount = data.w_clock.readSecondCount;
+      // _whiteTimeText.moveTime = data.w_clock.moveTime;
+    },
+  };
 
   build() {
     NavDestination() {
@@ -32,7 +62,12 @@ export default struct RoomPage {
       } else {
         Column() {
           // player info
-          PlayerInfoWidget({ blackName: this.blackName, whiteName: this.whiteName })
+          PlayerInfoWidget({
+            blackName: this.blackName,
+            whiteName: this.whiteName,
+            blackTime: this.blackTime,
+            whiteTime: this.whiteTime
+          })
             .width('100%')
             .height('15%')
 
@@ -80,32 +115,5 @@ export default struct RoomPage {
 
     this.blackName = this.provider.getBalckPlayer().name;
     this.whiteName = this.provider.getWhitePlayer().name;
-
-    // this.pushMessageListener = PushMessageListener(
-    //   onMove: (moveData) {
-    //   if (moveData.room_id == room.id) {
-    //     Stone stone = moveData.stone;
-    //     if (stone.color == 'B') {
-    //       _waittingMoveColor = 'W';
-    //     } else if (stone.color == 'W') {
-    //       _waittingMoveColor = 'B';
-    //     } else {
-    //       _waittingMoveColor = 'X';
-    //     }
-    //   }
-    // },
-    //
-    // onMoveTimeout: (data) {
-    //   if (data.room_id == room.id) {
-    //     stopTimer();
-    //   }
-    // },
-    //
-    // onClockTick: (data) {
-    //   if (data.room_id == room.id) {
-    //     syncTimer(data);
-    //   }
-    // },
-    // );
   }
 }

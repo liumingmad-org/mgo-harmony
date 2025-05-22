@@ -1,3 +1,5 @@
+import { MgoClientState, TCPClientListener } from '../tcp/MgoClient';
+import TCPService from '../tcp/TCPService';
 import GameMatchTab from './GameMatchTab';
 import { IndexController } from './Index';
 import ProfileTab from './ProfileTab';
@@ -8,12 +10,42 @@ import TitleBar from './TitleBar';
 export default struct MainPage {
   @Prop controller: IndexController;
   @Prop pageStack: NavPathStack;
+
+  @State tcpConnectStateColor: string = '#ff0000';
+
   @State fontColor: string = '#182431';
   @State selectedFontColor: string = '#007DFF';
   @State currentIndex: number = 0;
   @State selectedIndex: number = 0;
+
   private tabController: TabsController = new TabsController();
   private tabName: string[] = ['Room', 'Game', 'Profile'];
+  private tcpListener?: TCPClientListener;
+
+  updateTcpConnectStateColor(state: MgoClientState) {
+    if (state == MgoClientState.CONNECTED) {
+      this.tcpConnectStateColor = '#66aa11';
+    } else if (state == MgoClientState.CONNECTING) {
+      this.tcpConnectStateColor = '#aaaa11';
+    } else {
+      this.tcpConnectStateColor = '#939393';
+    }
+  }
+
+  aboutToAppear() {
+    this.updateTcpConnectStateColor(TCPService.getInstance().getConnectState());
+    this.tcpListener = {
+      onConnectStateChanged: (state) => {
+        this.updateTcpConnectStateColor(state);
+        console.log('mgotest tcp state:' + state);
+      }
+    };
+    TCPService.getInstance().addTCPClientListener(this.tcpListener);
+  }
+
+  aboutToDisappear() {
+    TCPService.getInstance().removeTCPClientListener(this.tcpListener);
+  }
 
   @Builder
   tabBuilder(index: number) {
@@ -30,7 +62,10 @@ export default struct MainPage {
   build() {
     Flex({ direction: FlexDirection.Column }) {
       // title bar
-      TitleBar({ controller: this.controller })
+      TitleBar({
+        controller: this.controller,
+        tcpConnectStateColor: this.tcpConnectStateColor
+      })
 
       // tabs
       Column() {

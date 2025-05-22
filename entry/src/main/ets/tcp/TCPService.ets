@@ -1,7 +1,7 @@
 import Global from '../common/Global'
 import { JWTParser } from '../common/JWTParser';
 import Completer from './Completer';
-import MgoClient from './MgoClient';
+import MgoClient, { MgoClientState, TCPClientListener } from './MgoClient';
 import ServerPushHandler from './ServerPushHandler';
 import TCPRequest, {
   RoomRequest,
@@ -17,8 +17,12 @@ export default class TCPService {
   private _client: MgoClient = new MgoClient(Global.getHost(), 9001);
 
   private constructor() {
-    this._client.setOnConnectedListener(() => {
-      this.doAuth();
+    this._client.addListener({
+      onConnectStateChanged: (state: MgoClientState) => {
+        if (state == MgoClientState.CONNECTED) {
+          this.doAuth();
+        }
+      }
     });
   }
 
@@ -29,13 +33,27 @@ export default class TCPService {
     return TCPService._instance;
   }
 
+  addTCPClientListener(listener: TCPClientListener) {
+    this._client.addListener(listener);
+  }
+
+  removeTCPClientListener(listener?: TCPClientListener) {
+    if (listener) {
+      this._client.removeListener(listener);
+    }
+  }
+
   getServerPushHandler(): ServerPushHandler {
     return this._client.getServerPushHandler();
   }
 
   isConnected(): boolean {
-    return this._client.isConnected();
+    return this._client.getConnectState() == MgoClientState.CONNECTED;
   }
+
+  getConnectState(): MgoClientState {
+		return this._client.getConnectState();
+	}
 
   init(): void {
     this._client.connect();
@@ -137,7 +155,7 @@ export default class TCPService {
   }
 
   async handshake(tcpToken: string): Promise<SignInResponse> {
-    return await this.sendRequest<SignInRequest, SignInResponse>('handshake', {tcpToken: tcpToken});
+    return await this.sendRequest<SignInRequest, SignInResponse>('handshake', { tcpToken: tcpToken });
   }
 
   async enterRoom(roomId: string): Promise<Room> {
