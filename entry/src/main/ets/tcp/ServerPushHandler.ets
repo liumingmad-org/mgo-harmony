@@ -39,8 +39,16 @@ export default class ServerPushHandler {
   }
 
   run(json: string): void {
-    let pmsg = JSON.parse(json) as PushMessage;
-    console.log("server push: " + pmsg);
+    let pmsg: PushMessage | null = null;
+    try {
+      pmsg = JSON.parse(json) as PushMessage;
+    } catch (e) {
+      console.error('mgotest JSON解析失败:', json, e);
+    }
+
+    if (pmsg == null) {
+      return;
+    }
 
     for (let listener of this._messageListeners) {
       if (pmsg.action == 'start_game') {

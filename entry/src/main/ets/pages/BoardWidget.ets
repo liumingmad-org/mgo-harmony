@@ -155,7 +155,6 @@ export default struct BoardWidget {
         } else {
           continue;
         }
-        console.log(`mgotest drawStone(${i}, ${j})`);
         let x = oneWidth * i;
         let y = oneWidth * j;
         this.drawArc(context, x, y, radius);

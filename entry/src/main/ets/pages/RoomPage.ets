@@ -21,8 +21,10 @@ import { promptAction } from '@kit.ArkUI';
 
 
 export class BoardController {
-  refresh?: () => void = () => {};
-  move: (x: number, y: number) => void = () => {};
+  refresh?: () => void = () => {
+  };
+  move: (x: number, y: number) => void = () => {
+  };
 }
 
 @Builder
@@ -39,12 +41,10 @@ export default struct RoomPage {
   @State whiteName: string = '';
   @State blackTime: string = '';
   @State whiteTime: string = '';
-
   private roomId: string = '';
   private room?: Room;
   private provider?: RoomProvider;
   private pushMessageListener?: PushMessageListener;
-
   @State boardController: BoardController = {
     move: (x, y) => {
       // 检查是否应该自己落子
@@ -72,23 +72,24 @@ export default struct RoomPage {
   };
   @State board: string[] = [];
   private waittingMoveColor: string = 'B';
+  @State chatMessageList: ChatMessage[] = [];
 
   aboutToAppear() {
 
 
     this.pushMessageListener = {
-    //   onMoveTimeout: (data) {
-    //   if (data.room_id == room.id) {
-    //   String msg;
-    //   if (data.player_id == Global.myInfo!.id) {
-    //   msg = "你超时";
-    // } else {
-    //   msg = "对方超时";
-    // }
-    //   developer.log(msg);
-    //   ToastUtils.showMacOSToast(_context, msg);
-    // }
-    // },
+      //   onMoveTimeout: (data) {
+      //   if (data.room_id == room.id) {
+      //   String msg;
+      //   if (data.player_id == Global.myInfo!.id) {
+      //   msg = "你超时";
+      // } else {
+      //   msg = "对方超时";
+      // }
+      //   developer.log(msg);
+      //   ToastUtils.showMacOSToast(_context, msg);
+      // }
+      // },
 
       onStartGame: (data) => {
 
@@ -98,7 +99,6 @@ export default struct RoomPage {
         // TODO: has bug
         if (moveData.room_id == this.room!.id) {
           this.updateBoard(moveData.board.data);
-          console.log('mgotest onMove updateBoard ' + this.board);
 
           let stone: Stone = moveData.stone;
           if (stone.color == 'B') {
@@ -117,7 +117,7 @@ export default struct RoomPage {
       },
 
       onChat: (data) => {
-
+        this.chatMessageList.push(data);
       },
 
       onMoveTimeout: (data) => {
@@ -181,17 +181,11 @@ export default struct RoomPage {
           BoardWidget({ board: this.board, boardController: this.boardController })
             .width('100%')
             .height('55%')
-            .backgroundColor(Color.Green)
 
           // chat
-          ChatWidget({ room: this.room })
+          ChatWidget({ room: this.room, datas: this.chatMessageList})
             .width('100%')
             .height('40%')
-            .backgroundColor(Color.Blue)
-            .onClick(() => {
-              console.log("refresh onClick ",  this.boardController.refresh);
-              this.boardController.refresh?.();
-            })
         }
       }
     }
@@ -243,5 +237,6 @@ export default struct RoomPage {
     this.board = room.board.data.split('');
     this.boardController.refresh?.();
 
+    // chat
   }
 }
