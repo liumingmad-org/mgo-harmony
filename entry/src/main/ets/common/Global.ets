@@ -1,4 +1,5 @@
 import dataPreferences from '@ohos.data.preferences';
+import { BoardController } from '../pages/RoomPage';
 import { JWTParser } from './JWTParser';
 
 export class MyInfo {

@@ -16,42 +16,54 @@ export class Player {
 }
 
 export class Stone {
-  x?: number;
-  y?: number;
-  color?: string;
+  x: number = -1;
+  y: number = -1;
+  color: string = 'X';
 }
 
 
 export class Node {
-  stone?: Stone;
-  children?: Node[];
+  stone: Stone = {
+    x: 0,
+    y: 0,
+    color: ""
+  };
+  children: Node[] = [];
 }
 
 export class Board {
-  width?: number;
-  height?: number;
-  data?: string;
-  tree?: Node;
+  width: number = 0;
+  height: number = 0;
+  data: string = '';
+  tree: Node = {
+    stone: new Stone,
+    children: []
+  };
 }
 
 export class Room {
-  id?: string;
-  players?: Player[];
-  board?: Board;
-  moveTime?: number;
-  preTime?: number;
-  readSecondCount?: number;
+  id: string = '';
+  players: Player[] = [];
+  board: Board = {
+    width: 0,
+    height: 0,
+    data: "",
+    tree: new Node
+  };
+  moveTime: number = 0;
+  preTime: number = 0;
+  readSecondCount: number = 0;
 }
 
 export class ChatMessage {
-  room_id?: string;
-  uid?: string;
-  name?: string;
-  text?: string;
+  room_id: string = '';
+  uid: string = '';
+  name: string = '';
+  text: string = '';
 }
 
 export class GameMatchResponse {
-  waiting_seconds?: number;
+  waiting_seconds: number = 0;
 }
 
 export class StartGameData {
@@ -59,15 +71,24 @@ export class StartGameData {
 }
 
 export class MoveData {
-  room_id?: string;
-  player_id?: string;
-  stone?: Stone;
-  board?: Board;
+  room_id: string = '';
+  player_id: string = '';
+  stone: Stone = {
+    x: 0,
+    y: 0,
+    color: ""
+  };
+  board: Board = {
+    width: 0,
+    height: 0,
+    data: "",
+    tree: new Node
+  };
 }
 
 export class MoveTimeoutMessage {
-  room_id?: string;
-  player_id?: string;
+  room_id: string = '';
+  player_id: string = '';
 }
 
 export class RClock {
@@ -77,8 +98,16 @@ export class RClock {
 }
 
 export class ClockTickMessage {
-  room_id?: string;
-  b_clock?: RClock;
-  w_clock?: RClock;
+  room_id: string = '';
+  b_clock: RClock = {
+    preTime: 0,
+    readSecondCount: 0,
+    moveTime: 0
+  };
+  w_clock: RClock = {
+    preTime: 0,
+    readSecondCount: 0,
+    moveTime: 0
+  };
 }
 
